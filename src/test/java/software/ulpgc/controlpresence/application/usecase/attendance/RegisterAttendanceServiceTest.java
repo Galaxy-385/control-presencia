@@ -329,6 +329,25 @@ class RegisterAttendanceServiceTest {
                     .filter(person -> person.id().equals(id))
                     .findFirst();
         }
+
+        @Override
+        public List<Person> findAll() {
+            return List.copyOf(people);
+        }
+
+        @Override
+        public Person save(Person person) {
+            people.removeIf(existing ->
+                    existing.id().equals(person.id()));
+            people.add(person);
+            return person;
+        }
+
+        @Override
+        public boolean deleteById(UUID id) {
+            return people.removeIf(person ->
+                    person.id().equals(id));
+        }
     }
 
     private static class FakeAttendanceRecordRepository

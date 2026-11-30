@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import software.ulpgc.controlpresence.domain.model.ContinuousSchedule;
 import software.ulpgc.controlpresence.domain.model.Person;
+import software.ulpgc.controlpresence.domain.model.Schedule;
 import software.ulpgc.controlpresence.domain.model.ScheduleAssignment;
 import software.ulpgc.controlpresence.domain.model.TimeSlot;
 import software.ulpgc.controlpresence.ports.out.PersonRepository;
@@ -284,38 +285,45 @@ class CreateScheduleAssignmentServiceTest {
 
         private final Map<UUID, Person> people = new HashMap<>();
 
-        void save(Person person) {
-            people.put(person.id(), person);
-        }
-
         @Override
         public Optional<Person> findById(UUID id) {
             return Optional.ofNullable(people.get(id));
+        }
+
+        @Override
+        public List<Person> findAll() {
+            return List.copyOf(people.values());
+        }
+
+        @Override
+        public Person save(Person person) {
+            people.put(person.id(), person);
+            return person;
+        }
+
+        @Override
+        public boolean deleteById(UUID id) {
+            return people.remove(id) != null;
         }
     }
 
     private static class FakeScheduleRepository implements ScheduleRepository {
 
-        private final Map<UUID, software.ulpgc.controlpresence.domain.model.Schedule>
-                schedules = new HashMap<>();
+        private final Map<UUID, Schedule> schedules = new HashMap<>();
 
         @Override
-        public software.ulpgc.controlpresence.domain.model.Schedule save(
-                software.ulpgc.controlpresence.domain.model.Schedule schedule
-        ) {
+        public Schedule save(Schedule schedule) {
             schedules.put(schedule.id(), schedule);
             return schedule;
         }
 
         @Override
-        public Optional<software.ulpgc.controlpresence.domain.model.Schedule> findById(
-                UUID id
-        ) {
+        public Optional<Schedule> findById(UUID id) {
             return Optional.ofNullable(schedules.get(id));
         }
 
         @Override
-        public List<software.ulpgc.controlpresence.domain.model.Schedule> findAll() {
+        public List<Schedule> findAll() {
             return List.copyOf(schedules.values());
         }
     }
@@ -341,8 +349,7 @@ class CreateScheduleAssignmentServiceTest {
             return assignments.values()
                     .stream()
                     .filter(assignment ->
-                            assignment.person().id().equals(personId)
-                    )
+                            assignment.person().id().equals(personId))
                     .toList();
         }
     }

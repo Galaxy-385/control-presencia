@@ -34,13 +34,9 @@ class ConsultAttendancePeriodSummaryServiceTest {
                 "John Smith"
         );
 
-        personRepository = id ->
-                id.equals(personId)
-                        ? Optional.of(person)
-                        : Optional.empty();
+        personRepository = new FakePersonRepository(person);
 
         assignmentRepository = new FakeScheduleAssignmentRepository();
-
         dailySummaryUseCase = new FakeDailySummaryUseCase();
 
         service = new ConsultAttendancePeriodSummaryService(
@@ -91,18 +87,12 @@ class ConsultAttendancePeriodSummaryServiceTest {
         ((FakeScheduleAssignmentRepository) assignmentRepository)
                 .assignments.add(assignment);
 
-        dailySummaryUseCase.summaries.put(
-                start,
-                createDailySummary(start)
-        );
+        dailySummaryUseCase.summaries.put(start, createDailySummary(start));
         dailySummaryUseCase.summaries.put(
                 start.plusDays(1),
                 createDailySummary(start.plusDays(1))
         );
-        dailySummaryUseCase.summaries.put(
-                end,
-                createDailySummary(end)
-        );
+        dailySummaryUseCase.summaries.put(end, createDailySummary(end));
 
         AttendancePeriodSummary result =
                 service.consult(personId, start, end);
@@ -254,6 +244,36 @@ class ConsultAttendancePeriodSummaryServiceTest {
                 false,
                 false
         );
+    }
+
+    private static class FakePersonRepository implements PersonRepository {
+
+        private final Map<UUID, Person> people = new HashMap<>();
+
+        FakePersonRepository(Person person) {
+            people.put(person.id(), person);
+        }
+
+        @Override
+        public Optional<Person> findById(UUID id) {
+            return Optional.ofNullable(people.get(id));
+        }
+
+        @Override
+        public List<Person> findAll() {
+            return List.copyOf(people.values());
+        }
+
+        @Override
+        public Person save(Person person) {
+            people.put(person.id(), person);
+            return person;
+        }
+
+        @Override
+        public boolean deleteById(UUID id) {
+            return people.remove(id) != null;
+        }
     }
 
     private static class FakeDailySummaryUseCase

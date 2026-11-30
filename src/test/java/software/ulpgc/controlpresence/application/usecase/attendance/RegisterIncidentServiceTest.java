@@ -201,6 +201,25 @@ class RegisterIncidentServiceTest {
                     .filter(person -> person.id().equals(id))
                     .findFirst();
         }
+
+        @Override
+        public List<Person> findAll() {
+            return List.copyOf(people);
+        }
+
+        @Override
+        public Person save(Person person) {
+            people.removeIf(existing ->
+                    existing.id().equals(person.id()));
+            people.add(person);
+            return person;
+        }
+
+        @Override
+        public boolean deleteById(UUID id) {
+            return people.removeIf(person ->
+                    person.id().equals(id));
+        }
     }
 
     private static class FakeIncidentRepository implements IncidentRepository {
@@ -216,7 +235,8 @@ class RegisterIncidentServiceTest {
         @Override
         public List<Incident> findByPersonIdOrderByDate(UUID personId) {
             return incidents.stream()
-                    .filter(incident -> incident.person().id().equals(personId))
+                    .filter(incident ->
+                            incident.person().id().equals(personId))
                     .sorted((first, second) ->
                             first.date().compareTo(second.date()))
                     .toList();
@@ -229,9 +249,12 @@ class RegisterIncidentServiceTest {
                 LocalDate endDate
         ) {
             return incidents.stream()
-                    .filter(incident -> incident.person().id().equals(personId))
-                    .filter(incident -> !incident.date().isBefore(startDate))
-                    .filter(incident -> !incident.date().isAfter(endDate))
+                    .filter(incident ->
+                            incident.person().id().equals(personId))
+                    .filter(incident ->
+                            !incident.date().isBefore(startDate))
+                    .filter(incident ->
+                            !incident.date().isAfter(endDate))
                     .sorted((first, second) ->
                             first.date().compareTo(second.date()))
                     .toList();

@@ -20,6 +20,9 @@ import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Tests the consultation of daily attendance summaries.
+ */
 class ConsultDailyAttendanceSummaryServiceTest {
 
     private FakePersonRepository personRepository;
@@ -284,13 +287,25 @@ class ConsultDailyAttendanceSummaryServiceTest {
 
         private final Map<UUID, Person> people = new HashMap<>();
 
-        void save(Person person) {
-            people.put(person.id(), person);
-        }
-
         @Override
         public Optional<Person> findById(UUID id) {
             return Optional.ofNullable(people.get(id));
+        }
+
+        @Override
+        public List<Person> findAll() {
+            return List.copyOf(people.values());
+        }
+
+        @Override
+        public Person save(Person person) {
+            people.put(person.id(), person);
+            return person;
+        }
+
+        @Override
+        public boolean deleteById(UUID id) {
+            return people.remove(id) != null;
         }
     }
 
