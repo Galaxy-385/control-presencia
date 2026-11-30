@@ -16,3 +16,54 @@ CREATE TABLE IF NOT EXISTS attendance_records (
 
 CREATE INDEX IF NOT EXISTS idx_attendance_person_datetime
     ON attendance_records (person_id, date_time);
+
+
+CREATE TABLE IF NOT EXISTS schedules (
+                                         id UUID PRIMARY KEY,
+                                         name VARCHAR(100) NOT NULL,
+    schedule_type VARCHAR(20) NOT NULL,
+
+    CONSTRAINT chk_schedule_type
+    CHECK (schedule_type IN ('CONTINUOUS', 'SPLIT'))
+    );
+
+CREATE TABLE IF NOT EXISTS schedule_time_slots (
+                                                   id UUID PRIMARY KEY,
+                                                   schedule_id UUID NOT NULL,
+                                                   slot_order INTEGER NOT NULL,
+                                                   start_time TIME NOT NULL,
+                                                   end_time TIME NOT NULL,
+
+                                                   CONSTRAINT fk_time_slot_schedule
+                                                   FOREIGN KEY (schedule_id)
+    REFERENCES schedules(id)
+    ON DELETE CASCADE,
+
+    CONSTRAINT uq_schedule_slot_order
+    UNIQUE (schedule_id, slot_order),
+
+    CONSTRAINT chk_time_slot_order
+    CHECK (slot_order >= 0),
+
+    CONSTRAINT chk_time_slot_times
+    CHECK (start_time <> end_time)
+    );
+
+CREATE TABLE IF NOT EXISTS schedule_working_days (
+                                                     schedule_id UUID NOT NULL,
+                                                     day_of_week VARCHAR(20) NOT NULL,
+
+    CONSTRAINT fk_working_day_schedule
+    FOREIGN KEY (schedule_id)
+    REFERENCES schedules(id)
+    ON DELETE CASCADE,
+
+    CONSTRAINT pk_schedule_working_days
+    PRIMARY KEY (schedule_id, day_of_week),
+
+    CONSTRAINT chk_schedule_day
+    CHECK (day_of_week IN (
+           'MONDAY', 'TUESDAY', 'WEDNESDAY',
+           'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'
+                          ))
+    );
