@@ -67,3 +67,64 @@ CREATE TABLE IF NOT EXISTS schedule_working_days (
            'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'
                           ))
     );
+
+
+CREATE TABLE IF NOT EXISTS schedule_assignments (
+                                                    id UUID PRIMARY KEY,
+                                                    person_id UUID NOT NULL,
+                                                    schedule_id UUID NOT NULL,
+                                                    start_date DATE NOT NULL,
+                                                    end_date DATE,
+
+                                                    CONSTRAINT fk_assignment_person
+                                                    FOREIGN KEY (person_id) REFERENCES people(id),
+
+    CONSTRAINT fk_assignment_schedule
+    FOREIGN KEY (schedule_id) REFERENCES schedules(id),
+
+    CONSTRAINT chk_assignment_dates
+    CHECK (end_date IS NULL OR end_date >= start_date)
+    );
+
+CREATE INDEX IF NOT EXISTS idx_assignment_person
+    ON schedule_assignments(person_id);
+
+
+CREATE TABLE IF NOT EXISTS on_call_duties (
+                                              id UUID PRIMARY KEY,
+                                              person_id UUID NOT NULL,
+                                              start_date_time TIMESTAMP NOT NULL,
+                                              end_date_time TIMESTAMP NOT NULL,
+
+                                              CONSTRAINT fk_on_call_person
+                                              FOREIGN KEY (person_id) REFERENCES people(id),
+
+    CONSTRAINT chk_on_call_dates
+    CHECK (end_date_time > start_date_time)
+    );
+
+CREATE INDEX IF NOT EXISTS idx_on_call_person
+    ON on_call_duties(person_id);
+
+
+CREATE TABLE IF NOT EXISTS incidents (
+                                         id UUID PRIMARY KEY,
+                                         person_id UUID NOT NULL,
+                                         incident_date DATE NOT NULL,
+                                         incident_type VARCHAR(30) NOT NULL,
+    description TEXT NOT NULL,
+
+    CONSTRAINT fk_incident_person
+    FOREIGN KEY (person_id) REFERENCES people(id),
+
+    CONSTRAINT chk_incident_type
+    CHECK (incident_type IN (
+           'ABSENCE',
+           'LATENESS',
+           'EARLY_DEPARTURE',
+           'OTHER'
+                            ))
+    );
+
+CREATE INDEX IF NOT EXISTS idx_incident_person_date
+    ON incidents(person_id, incident_date);
