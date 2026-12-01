@@ -1,8 +1,6 @@
 
 package software.ulpgc.controlpresence.adapters.in.desktop;
 
-import javafx.application.Application;
-import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -29,25 +27,31 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
+import javafx.application.Application;
 
 import software.ulpgc.controlpresence.adapters.out.persistence.postgresql.DatabaseConnection;
 import software.ulpgc.controlpresence.adapters.out.persistence.postgresql.repository.PostgreSqlPersonRepository;
 import software.ulpgc.controlpresence.adapters.out.persistence.postgresql.repository.PostgreSqlScheduleAssignmentRepository;
 import software.ulpgc.controlpresence.adapters.out.persistence.postgresql.repository.PostgreSqlScheduleRepository;
+import software.ulpgc.controlpresence.adapters.out.persistence.postgresql.repository.PostgreSqlOnCallDutyRepository;
 import software.ulpgc.controlpresence.application.usecase.people.PeopleService;
 import software.ulpgc.controlpresence.application.usecase.scheduling.ConsultScheduleAssignmentService;
 import software.ulpgc.controlpresence.application.usecase.scheduling.ConsultScheduleService;
 import software.ulpgc.controlpresence.application.usecase.scheduling.CreateScheduleAssignmentService;
 import software.ulpgc.controlpresence.application.usecase.scheduling.CreateScheduleService;
+import software.ulpgc.controlpresence.application.usecase.scheduling.CreateOnCallDutyService;
+import software.ulpgc.controlpresence.application.usecase.scheduling.ConsultOnCallDutyService;
 import software.ulpgc.controlpresence.domain.model.ContinuousSchedule;
 import software.ulpgc.controlpresence.domain.model.Person;
 import software.ulpgc.controlpresence.domain.model.Schedule;
 import software.ulpgc.controlpresence.domain.model.ScheduleAssignment;
 import software.ulpgc.controlpresence.domain.model.SplitSchedule;
 import software.ulpgc.controlpresence.domain.model.TimeSlot;
+import software.ulpgc.controlpresence.domain.model.OnCallDuty;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -71,6 +75,9 @@ public class ControlPresenceApplication extends Application {
     private static final DateTimeFormatter TIME_FORMATTER =
             DateTimeFormatter.ofPattern("HH:mm");
 
+    private static final DateTimeFormatter DATE_TIME_FORMATTER =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
     private BorderPane root;
     private Button activeButton;
 
@@ -79,6 +86,8 @@ public class ControlPresenceApplication extends Application {
     private CreateScheduleService createScheduleService;
     private CreateScheduleAssignmentService createScheduleAssignmentService;
     private ConsultScheduleAssignmentService consultScheduleAssignmentService;
+    private CreateOnCallDutyService createOnCallDutyService;
+    private ConsultOnCallDutyService consultOnCallDutyService;
 
     @Override
     public void start(Stage stage) {
@@ -92,6 +101,9 @@ public class ControlPresenceApplication extends Application {
 
         PostgreSqlScheduleAssignmentRepository assignmentRepository =
                 new PostgreSqlScheduleAssignmentRepository(databaseConnection);
+
+        PostgreSqlOnCallDutyRepository onCallDutyRepository =
+                new PostgreSqlOnCallDutyRepository(databaseConnection);
 
         peopleService = new PeopleService(personRepository);
 
@@ -110,6 +122,15 @@ public class ControlPresenceApplication extends Application {
 
         consultScheduleAssignmentService =
                 new ConsultScheduleAssignmentService(assignmentRepository);
+
+        createOnCallDutyService =
+                new CreateOnCallDutyService(
+                        personRepository,
+                        onCallDutyRepository
+                );
+
+        consultOnCallDutyService =
+                new ConsultOnCallDutyService(onCallDutyRepository);
 
         root = new BorderPane();
         root.setLeft(createSidebar());
@@ -501,12 +522,19 @@ public class ControlPresenceApplication extends Application {
                 createScheduleAssignmentsPage()
         );
 
+        Tab onCallDutiesTab = new Tab(
+                "On-call Duties",
+                createOnCallDutiesPage()
+        );
+
         workingSchedulesTab.setClosable(false);
         assignmentsTab.setClosable(false);
+        onCallDutiesTab.setClosable(false);
 
         TabPane tabPane = new TabPane(
                 workingSchedulesTab,
-                assignmentsTab
+                assignmentsTab,
+                onCallDutiesTab
         );
 
         VBox.setVgrow(tabPane, Priority.ALWAYS);
@@ -1090,6 +1118,243 @@ public class ControlPresenceApplication extends Application {
     }
 
     /**
+     * Creates the on-call duties management page.
+     *
+     * @return the on-call duties page content
+     */
+    private VBox createOnCallDutiesPage() {
+        VBox content = new VBox(20);
+        content.setPadding(new Insets(20));
+
+        Label title = new Label("On-call Duties");
+        title.getStyleClass().add("page-title");
+
+        Label subtitle = new Label(
+                "Assign and consult on-call duties for registered people."
+        );
+        subtitle.getStyleClass().add("muted-text");
+
+        TableView<OnCallDuty> table = new TableView<>();
+
+        TableColumn<OnCallDuty, String> employeeColumn =
+                new TableColumn<>("Employee Number");
+
+        employeeColumn.setCellValueFactory(data ->
+                new javafx.beans.property.SimpleStringProperty(
+                        data.getValue().person().employeeNumber()
+                )
+        );
+
+        TableColumn<OnCallDuty, String> personColumn =
+                new TableColumn<>("Full Name");
+
+        personColumn.setCellValueFactory(data ->
+                new javafx.beans.property.SimpleStringProperty(
+                        data.getValue().person().fullName()
+                )
+        );
+
+        TableColumn<OnCallDuty, String> startColumn =
+                new TableColumn<>("Start Date and Time");
+
+        startColumn.setCellValueFactory(data ->
+                new javafx.beans.property.SimpleStringProperty(
+                        data.getValue().startDateTime()
+                                .format(DATE_TIME_FORMATTER)
+                )
+        );
+
+        TableColumn<OnCallDuty, String> endColumn =
+                new TableColumn<>("End Date and Time");
+
+        endColumn.setCellValueFactory(data ->
+                new javafx.beans.property.SimpleStringProperty(
+                        data.getValue().endDateTime()
+                                .format(DATE_TIME_FORMATTER)
+                )
+        );
+
+        table.getColumns().addAll(
+                employeeColumn,
+                personColumn,
+                startColumn,
+                endColumn
+        );
+
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+
+        Button addButton = new Button("Assign On-call Duty");
+        Button refreshButton = new Button("Refresh");
+
+        addButton.getStyleClass().add("schedule-add-button");
+        refreshButton.getStyleClass().add("schedule-refresh-button");
+
+        addButton.setOnAction(event ->
+                showOnCallDutyDialog().ifPresent(duty -> {
+                    try {
+                        createOnCallDutyService.create(duty);
+                        refreshOnCallDuties(table);
+
+                        showInformation(
+                                "On-call duty assigned successfully."
+                        );
+                    } catch (RuntimeException exception) {
+                        showError(exception.getMessage());
+                    }
+                })
+        );
+
+        refreshButton.setOnAction(
+                event -> refreshOnCallDuties(table)
+        );
+
+        HBox toolbar = new HBox(10, addButton, refreshButton);
+        toolbar.setAlignment(Pos.CENTER_LEFT);
+
+        VBox.setVgrow(table, Priority.ALWAYS);
+
+        content.getChildren().addAll(
+                title,
+                subtitle,
+                toolbar,
+                table
+        );
+
+        refreshOnCallDuties(table);
+
+        return content;
+    }
+
+    /**
+     * Opens a dialog to assign an on-call duty to a person.
+     *
+     * @return the resulting on-call duty
+     */
+    private Optional<OnCallDuty> showOnCallDutyDialog() {
+        Dialog<OnCallDuty> dialog = new Dialog<>();
+
+        dialog.setTitle("Assign On-call Duty");
+        dialog.setHeaderText(
+                "Select a person and define the on-call period."
+        );
+
+        ButtonType saveButton = new ButtonType(
+                "Assign",
+                ButtonBar.ButtonData.OK_DONE
+        );
+
+        dialog.getDialogPane().getButtonTypes().addAll(
+                saveButton,
+                ButtonType.CANCEL
+        );
+
+        ComboBox<Person> personComboBox = new ComboBox<>();
+        personComboBox.getItems().setAll(peopleService.findAll());
+        personComboBox.setPromptText("Select a person");
+        personComboBox.setMaxWidth(Double.MAX_VALUE);
+
+        personComboBox.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(Person person) {
+                if (person == null) {
+                    return "";
+                }
+
+                return person.employeeNumber() + " - " + person.fullName();
+            }
+
+            @Override
+            public Person fromString(String value) {
+                return null;
+            }
+        });
+
+        DatePicker startDatePicker = new DatePicker(LocalDate.now());
+        DatePicker endDatePicker = new DatePicker(LocalDate.now());
+
+        TextField startTimeField = new TextField("09:00");
+        TextField endTimeField = new TextField("17:00");
+
+        startTimeField.setPromptText("HH:mm");
+        endTimeField.setPromptText("HH:mm");
+
+        GridPane form = new GridPane();
+        form.setHgap(12);
+        form.setVgap(12);
+        form.setPadding(new Insets(20));
+
+        form.add(new Label("Person:"), 0, 0);
+        form.add(personComboBox, 1, 0);
+
+        form.add(new Label("Start Date:"), 0, 1);
+        form.add(startDatePicker, 1, 1);
+
+        form.add(new Label("Start Time:"), 0, 2);
+        form.add(startTimeField, 1, 2);
+
+        form.add(new Label("End Date:"), 0, 3);
+        form.add(endDatePicker, 1, 3);
+
+        form.add(new Label("End Time:"), 0, 4);
+        form.add(endTimeField, 1, 4);
+
+        GridPane.setHgrow(personComboBox, Priority.ALWAYS);
+
+        dialog.getDialogPane().setContent(form);
+
+        dialog.setResultConverter(button -> {
+            if (button != saveButton) {
+                return null;
+            }
+
+            try {
+                Person person = personComboBox.getValue();
+
+                if (person == null) {
+                    throw new IllegalArgumentException(
+                            "Select a person."
+                    );
+                }
+
+                if (startDatePicker.getValue() == null
+                        || endDatePicker.getValue() == null) {
+                    throw new IllegalArgumentException(
+                            "Both dates are required."
+                    );
+                }
+
+                LocalDateTime startDateTime = LocalDateTime.of(
+                        startDatePicker.getValue(),
+                        parseTime(startTimeField.getText())
+                );
+
+                LocalDateTime endDateTime = LocalDateTime.of(
+                        endDatePicker.getValue(),
+                        parseTime(endTimeField.getText())
+                );
+
+                return new OnCallDuty(
+                        UUID.randomUUID(),
+                        person,
+                        startDateTime,
+                        endDateTime
+                );
+
+            } catch (DateTimeParseException exception) {
+                showError(
+                        "Invalid time. Use the HH:mm format."
+                );
+                return null;
+            } catch (RuntimeException exception) {
+                showError(exception.getMessage());
+                return null;
+            }
+        });
+
+        return dialog.showAndWait();
+    }
+
+    /**
      * Reloads the schedules table from the database.
      *
      * @param table the table to refresh
@@ -1127,6 +1392,33 @@ public class ControlPresenceApplication extends Application {
             );
 
             table.getItems().setAll(assignments);
+
+        } catch (RuntimeException exception) {
+            showError(exception.getMessage());
+        }
+    }
+
+    /**
+     * Reloads all on-call duties for registered people.
+     *
+     * @param table the table to refresh
+     */
+    private void refreshOnCallDuties(TableView<OnCallDuty> table) {
+        try {
+            List<OnCallDuty> duties = new ArrayList<>();
+
+            for (Person person : peopleService.findAll()) {
+                duties.addAll(
+                        consultOnCallDutyService.findByPersonId(person.id())
+                );
+            }
+
+            duties.sort(
+                    (first, second) ->
+                            first.startDateTime().compareTo(second.startDateTime())
+            );
+
+            table.getItems().setAll(duties);
 
         } catch (RuntimeException exception) {
             showError(exception.getMessage());
