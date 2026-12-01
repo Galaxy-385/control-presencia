@@ -7,6 +7,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -19,21 +20,27 @@ import software.ulpgc.controlpresence.adapters.out.persistence.postgresql.Databa
 import software.ulpgc.controlpresence.adapters.out.persistence.postgresql.repository.PostgreSqlAttendanceRecordRepository;
 import software.ulpgc.controlpresence.adapters.out.persistence.postgresql.repository.PostgreSqlPersonRepository;
 import software.ulpgc.controlpresence.adapters.out.persistence.postgresql.repository.PostgreSqlScheduleAssignmentRepository;
+import software.ulpgc.controlpresence.application.usecase.attendance.ConsultDailyAttendanceSummaryService;
 import software.ulpgc.controlpresence.application.usecase.attendance.RegisterAttendanceService;
 import software.ulpgc.controlpresence.application.usecase.people.PeopleService;
 import software.ulpgc.controlpresence.domain.model.AttendanceEventType;
 import software.ulpgc.controlpresence.domain.model.AttendanceRecord;
+import software.ulpgc.controlpresence.domain.model.DailyAttendanceSummary;
 import software.ulpgc.controlpresence.domain.model.Person;
 import software.ulpgc.controlpresence.domain.service.AttendanceEventValidator;
+import software.ulpgc.controlpresence.domain.service.DailyAttendanceCalculator;
 import software.ulpgc.controlpresence.domain.service.ScheduleAssignmentService;
+import software.ulpgc.controlpresence.domain.service.ScheduleIntervalCalculator;
 import software.ulpgc.controlpresence.ports.out.AttendanceRecordRepository;
 
+import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
- * JavaFX page for registering and consulting attendance events.
+ * JavaFX page for registering and consulting attendance information.
  */
 public class AttendancePage extends VBox {
 
@@ -42,11 +49,22 @@ public class AttendancePage extends VBox {
 
     private final PeopleService peopleService;
     private final RegisterAttendanceService registerAttendanceService;
+    private final ConsultDailyAttendanceSummaryService dailySummaryService;
     private final AttendanceRecordRepository attendanceRecordRepository;
 
     private final ComboBox<Person> personComboBox = new ComboBox<>();
+    private final DatePicker summaryDatePicker =
+            new DatePicker(LocalDate.now());
+
     private final TableView<AttendanceRecord> attendanceTable =
             new TableView<>();
+
+    private final Label scheduledTimeValue = new Label("-");
+    private final Label workedTimeValue = new Label("-");
+    private final Label latenessValue = new Label("-");
+    private final Label earlyDepartureValue = new Label("-");
+    private final Label attendanceStatusValue = new Label("No summary");
+    private final Label pendingClockOutValue = new Label("-");
 
     /**
      * Creates the attendance page and initializes its dependencies.
@@ -54,19 +72,36 @@ public class AttendancePage extends VBox {
      * @param databaseConnection the database connection provider
      */
     public AttendancePage(DatabaseConnection databaseConnection) {
-        this.peopleService = new PeopleService(
-                new PostgreSqlPersonRepository(databaseConnection)
-        );
+        PostgreSqlPersonRepository personRepository =
+                new PostgreSqlPersonRepository(databaseConnection);
 
-        this.attendanceRecordRepository =
+        PostgreSqlAttendanceRecordRepository attendanceRepository =
                 new PostgreSqlAttendanceRecordRepository(databaseConnection);
 
+        PostgreSqlScheduleAssignmentRepository assignmentRepository =
+                new PostgreSqlScheduleAssignmentRepository(databaseConnection);
+
+        this.peopleService = new PeopleService(personRepository);
+        this.attendanceRecordRepository = attendanceRepository;
+
+        ScheduleAssignmentService assignmentService =
+                new ScheduleAssignmentService();
+
         this.registerAttendanceService = new RegisterAttendanceService(
-                new PostgreSqlPersonRepository(databaseConnection),
-                new PostgreSqlAttendanceRecordRepository(databaseConnection),
-                new PostgreSqlScheduleAssignmentRepository(databaseConnection),
+                personRepository,
+                attendanceRepository,
+                assignmentRepository,
                 new AttendanceEventValidator(),
-                new ScheduleAssignmentService()
+                assignmentService
+        );
+
+        this.dailySummaryService = new ConsultDailyAttendanceSummaryService(
+                personRepository,
+                assignmentRepository,
+                attendanceRepository,
+                assignmentService,
+                new ScheduleIntervalCalculator(),
+                new DailyAttendanceCalculator()
         );
 
         initialize();
@@ -83,7 +118,7 @@ public class AttendancePage extends VBox {
         title.getStyleClass().add("page-title");
 
         Label subtitle = new Label(
-                "Register clock-in and clock-out events and consult attendance records."
+                "Register attendance events and consult daily summaries."
         );
         subtitle.getStyleClass().add("muted-text");
 
@@ -120,12 +155,15 @@ public class AttendancePage extends VBox {
 
         HBox.setHgrow(personComboBox, Priority.ALWAYS);
 
+        VBox summaryPanel = createDailySummaryPanel();
+
         VBox.setVgrow(attendanceTable, Priority.ALWAYS);
 
         getChildren().addAll(
                 title,
                 subtitle,
                 toolbar,
+                summaryPanel,
                 attendanceTable
         );
 
@@ -158,8 +196,10 @@ public class AttendancePage extends VBox {
         });
 
         personComboBox.valueProperty().addListener(
-                (observable, oldValue, newValue) ->
-                        refreshAttendance()
+                (observable, oldValue, newValue) -> {
+                    refreshAttendance();
+                    clearDailySummary();
+                }
         );
     }
 
@@ -227,6 +267,97 @@ public class AttendancePage extends VBox {
     }
 
     /**
+     * Creates the daily attendance summary panel.
+     *
+     * @return the summary panel
+     */
+    private VBox createDailySummaryPanel() {
+        Label sectionTitle = new Label("Daily Attendance Summary");
+        sectionTitle.getStyleClass().add("attendance-summary-title");
+
+        Label sectionDescription = new Label(
+                "Select a date to calculate the employee's attendance."
+        );
+        sectionDescription.getStyleClass().add("muted-text");
+
+        summaryDatePicker.setMaxWidth(180);
+
+        Button consultButton = new Button("Consult Summary");
+        consultButton.getStyleClass().add("attendance-summary-button");
+        consultButton.setOnAction(event -> consultDailySummary());
+
+        HBox dateToolbar = new HBox(
+                10,
+                summaryDatePicker,
+                consultButton
+        );
+        dateToolbar.setAlignment(Pos.CENTER_LEFT);
+
+        HBox metrics = new HBox(
+                12,
+                createMetricCard("Scheduled Time", scheduledTimeValue),
+                createMetricCard("Worked Time", workedTimeValue),
+                createMetricCard("Lateness", latenessValue),
+                createMetricCard("Early Departure", earlyDepartureValue)
+        );
+
+        metrics.setAlignment(Pos.CENTER_LEFT);
+
+        Label statusTitle = new Label("Attendance Status");
+        statusTitle.getStyleClass().add("attendance-status-title");
+
+        attendanceStatusValue.getStyleClass().add(
+                "attendance-status-value"
+        );
+
+        Label pendingTitle = new Label("Pending Clock-out");
+        pendingTitle.getStyleClass().add("attendance-status-title");
+
+        pendingClockOutValue.getStyleClass().add(
+                "attendance-status-value"
+        );
+
+        HBox statusRow = new HBox(
+                30,
+                new VBox(5, statusTitle, attendanceStatusValue),
+                new VBox(5, pendingTitle, pendingClockOutValue)
+        );
+
+        VBox panel = new VBox(
+                15,
+                sectionTitle,
+                sectionDescription,
+                dateToolbar,
+                metrics,
+                statusRow
+        );
+
+        panel.getStyleClass().add("attendance-summary-panel");
+
+        return panel;
+    }
+
+    /**
+     * Creates an individual summary metric card.
+     *
+     * @param title the metric title
+     * @param value the label displaying the metric value
+     * @return the metric card
+     */
+    private VBox createMetricCard(String title, Label value) {
+        Label cardTitle = new Label(title);
+        cardTitle.getStyleClass().add("attendance-metric-title");
+
+        value.getStyleClass().add("attendance-metric-value");
+
+        VBox card = new VBox(8, cardTitle, value);
+        card.getStyleClass().add("attendance-metric-card");
+        HBox.setHgrow(card, Priority.ALWAYS);
+
+        return card;
+    }
+
+    /**
      * Loads the registered people into the selector.
      */
     private void refreshPeople() {
@@ -235,6 +366,7 @@ public class AttendancePage extends VBox {
 
         if (people.isEmpty()) {
             attendanceTable.getItems().clear();
+            clearDailySummary();
         }
     }
 
@@ -260,6 +392,7 @@ public class AttendancePage extends VBox {
             );
 
             refreshAttendance();
+            consultDailySummary();
 
             showInformation(
                     eventType == AttendanceEventType.CLOCK_IN
@@ -290,6 +423,82 @@ public class AttendancePage extends VBox {
     }
 
     /**
+     * Consults and displays the selected person's daily attendance summary.
+     */
+    private void consultDailySummary() {
+        Person person = personComboBox.getValue();
+        LocalDate date = summaryDatePicker.getValue();
+
+        if (person == null) {
+            showError("Select a person first.");
+            return;
+        }
+
+        if (date == null) {
+            showError("Select a date first.");
+            return;
+        }
+
+        try {
+            DailyAttendanceSummary summary =
+                    dailySummaryService.consult(person.id(), date);
+
+            displayDailySummary(summary);
+
+        } catch (RuntimeException exception) {
+            clearDailySummary();
+            showError(exception.getMessage());
+        }
+    }
+
+    /**
+     * Displays the calculated daily attendance summary.
+     *
+     * @param summary the calculated summary
+     */
+    private void displayDailySummary(DailyAttendanceSummary summary) {
+        scheduledTimeValue.setText(formatDuration(summary.scheduledTime()));
+        workedTimeValue.setText(formatDuration(summary.workedTime()));
+        latenessValue.setText(formatDuration(summary.lateness()));
+        earlyDepartureValue.setText(
+                formatDuration(summary.earlyDeparture())
+        );
+
+        attendanceStatusValue.setText(
+                summary.absent() ? "Absent" : "Present"
+        );
+
+        pendingClockOutValue.setText(
+                summary.pendingClockOut() ? "Yes" : "No"
+        );
+    }
+
+    /**
+     * Clears the displayed daily attendance summary.
+     */
+    private void clearDailySummary() {
+        scheduledTimeValue.setText("-");
+        workedTimeValue.setText("-");
+        latenessValue.setText("-");
+        earlyDepartureValue.setText("-");
+        attendanceStatusValue.setText("No summary");
+        pendingClockOutValue.setText("-");
+    }
+
+    /**
+     * Formats a duration as hours and minutes.
+     *
+     * @param duration the duration to format
+     * @return the formatted duration
+     */
+    private String formatDuration(Duration duration) {
+        long hours = duration.toHours();
+        long minutes = duration.toMinutesPart();
+
+        return String.format("%02d:%02d", hours, minutes);
+    }
+
+    /**
      * Displays an information message.
      *
      * @param message the message to display
@@ -312,7 +521,9 @@ public class AttendancePage extends VBox {
         alert.setTitle("Attendance Error");
         alert.setHeaderText("The operation could not be completed.");
         alert.setContentText(
-                message == null ? "An unexpected error occurred." : message
+                message == null
+                        ? "An unexpected error occurred."
+                        : message
         );
         alert.showAndWait();
     }
