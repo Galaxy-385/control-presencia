@@ -421,3 +421,20 @@
     -fx-font-weight: bold;
     -fx-text-fill: #3478f6;
 }
+
+/* =====================================================
+   REPORTS
+   ===================================================== */
+
+.reports-generate-button {
+    -fx-background-color: #3478f6;
+    -fx-text-fill: white;
+}
+
+.attendance-summary-panel > .label {
+    -fx-text-fill: #17243b;
+}
+
+.attendance-summary-panel .text-field {
+    -fx-background-color: #f8fafd;
+}

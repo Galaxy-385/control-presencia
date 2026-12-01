@@ -181,6 +181,7 @@ public class ControlPresenceApplication extends Application {
         Button peopleButton = createMenuButton("♙   People", "People");
         Button schedulesButton = createMenuButton("▦   Schedules", "Schedules");
         Button attendanceButton = createMenuButton("✓   Attendance", "Attendance");
+        Button reportsButton = createMenuButton("▤   Reports", "Reports");
         Button incidentsButton = createMenuButton("!   Incidents", "Incidents");
 
         sidebar.getChildren().addAll(
@@ -192,6 +193,7 @@ public class ControlPresenceApplication extends Application {
                 peopleButton,
                 schedulesButton,
                 attendanceButton,
+                reportsButton,
                 incidentsButton
         );
 
@@ -256,6 +258,9 @@ public class ControlPresenceApplication extends Application {
             case "Schedules" -> root.setCenter(createSchedulesTabsPage());
             case "Attendance" -> root.setCenter(
                     new AttendancePage(new DatabaseConnection())
+            );
+            case "Reports" -> root.setCenter(
+                    new ReportsPage(new DatabaseConnection())
             );
             case "Incidents" -> root.setCenter(createPlaceholderPage(
                     "Incidents",
