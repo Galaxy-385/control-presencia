@@ -3,7 +3,6 @@ package software.ulpgc.controlpresence.adapters.in.desktop;
 
 import javafx.application.Application;
 import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -13,8 +12,11 @@ import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -26,20 +28,26 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.util.StringConverter;
 
 import software.ulpgc.controlpresence.adapters.out.persistence.postgresql.DatabaseConnection;
 import software.ulpgc.controlpresence.adapters.out.persistence.postgresql.repository.PostgreSqlPersonRepository;
+import software.ulpgc.controlpresence.adapters.out.persistence.postgresql.repository.PostgreSqlScheduleAssignmentRepository;
 import software.ulpgc.controlpresence.adapters.out.persistence.postgresql.repository.PostgreSqlScheduleRepository;
 import software.ulpgc.controlpresence.application.usecase.people.PeopleService;
+import software.ulpgc.controlpresence.application.usecase.scheduling.ConsultScheduleAssignmentService;
 import software.ulpgc.controlpresence.application.usecase.scheduling.ConsultScheduleService;
+import software.ulpgc.controlpresence.application.usecase.scheduling.CreateScheduleAssignmentService;
 import software.ulpgc.controlpresence.application.usecase.scheduling.CreateScheduleService;
 import software.ulpgc.controlpresence.domain.model.ContinuousSchedule;
 import software.ulpgc.controlpresence.domain.model.Person;
 import software.ulpgc.controlpresence.domain.model.Schedule;
+import software.ulpgc.controlpresence.domain.model.ScheduleAssignment;
 import software.ulpgc.controlpresence.domain.model.SplitSchedule;
 import software.ulpgc.controlpresence.domain.model.TimeSlot;
 
 import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -69,17 +77,23 @@ public class ControlPresenceApplication extends Application {
     private PeopleService peopleService;
     private ConsultScheduleService consultScheduleService;
     private CreateScheduleService createScheduleService;
+    private CreateScheduleAssignmentService createScheduleAssignmentService;
+    private ConsultScheduleAssignmentService consultScheduleAssignmentService;
 
     @Override
     public void start(Stage stage) {
         DatabaseConnection databaseConnection = new DatabaseConnection();
 
-        peopleService = new PeopleService(
-                new PostgreSqlPersonRepository(databaseConnection)
-        );
+        PostgreSqlPersonRepository personRepository =
+                new PostgreSqlPersonRepository(databaseConnection);
 
         PostgreSqlScheduleRepository scheduleRepository =
                 new PostgreSqlScheduleRepository(databaseConnection);
+
+        PostgreSqlScheduleAssignmentRepository assignmentRepository =
+                new PostgreSqlScheduleAssignmentRepository(databaseConnection);
+
+        peopleService = new PeopleService(personRepository);
 
         consultScheduleService =
                 new ConsultScheduleService(scheduleRepository);
@@ -87,8 +101,17 @@ public class ControlPresenceApplication extends Application {
         createScheduleService =
                 new CreateScheduleService(scheduleRepository);
 
-        root = new BorderPane();
+        createScheduleAssignmentService =
+                new CreateScheduleAssignmentService(
+                        personRepository,
+                        scheduleRepository,
+                        assignmentRepository
+                );
 
+        consultScheduleAssignmentService =
+                new ConsultScheduleAssignmentService(assignmentRepository);
+
+        root = new BorderPane();
         root.setLeft(createSidebar());
         root.setCenter(createDashboard());
 
@@ -209,7 +232,7 @@ public class ControlPresenceApplication extends Application {
         switch (page) {
             case "Dashboard" -> root.setCenter(createDashboard());
             case "People" -> root.setCenter(createPeoplePage());
-            case "Schedules" -> root.setCenter(createSchedulesPage());
+            case "Schedules" -> root.setCenter(createSchedulesTabsPage());
             case "Attendance" -> root.setCenter(createPlaceholderPage(
                     "Attendance",
                     "View and manage attendance records."
@@ -259,18 +282,8 @@ public class ControlPresenceApplication extends Application {
                 )
         );
 
-        employeeColumn.setPrefWidth(250);
-        nameColumn.setPrefWidth(450);
-
         table.getColumns().addAll(employeeColumn, nameColumn);
-        table.setColumnResizePolicy(
-                TableView.CONSTRAINED_RESIZE_POLICY
-        );
-
-        ObservableList<Person> people =
-                FXCollections.observableArrayList();
-
-        table.setItems(people);
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
         Button addButton = new Button("Add Person");
         Button editButton = new Button("Edit Person");
@@ -409,15 +422,11 @@ public class ControlPresenceApplication extends Application {
         fullNameField.setPromptText("Full name");
 
         employeeNumberField.setTextFormatter(
-                new TextFormatter<String>(change -> {
-                    String newText = change.getControlNewText();
-
-                    if (newText.matches("\\d*")) {
-                        return change;
-                    }
-
-                    return null;
-                })
+                new TextFormatter<String>(change ->
+                        change.getControlNewText().matches("\\d*")
+                                ? change
+                                : null
+                )
         );
 
         if (person != null) {
@@ -442,9 +451,7 @@ public class ControlPresenceApplication extends Application {
                 return null;
             }
 
-            String employeeNumber =
-                    employeeNumberField.getText().trim();
-
+            String employeeNumber = employeeNumberField.getText().trim();
             String fullName = fullNameField.getText().trim();
 
             if (employeeNumber.isBlank() || fullName.isBlank()) {
@@ -476,13 +483,46 @@ public class ControlPresenceApplication extends Application {
     }
 
     /**
+     * Creates the schedules section with its management tabs.
+     *
+     * @return the schedules section content
+     */
+    private VBox createSchedulesTabsPage() {
+        VBox content = new VBox(15);
+        content.setPadding(new Insets(20));
+
+        Tab workingSchedulesTab = new Tab(
+                "Working Schedules",
+                createSchedulesPage()
+        );
+
+        Tab assignmentsTab = new Tab(
+                "Schedule Assignments",
+                createScheduleAssignmentsPage()
+        );
+
+        workingSchedulesTab.setClosable(false);
+        assignmentsTab.setClosable(false);
+
+        TabPane tabPane = new TabPane(
+                workingSchedulesTab,
+                assignmentsTab
+        );
+
+        VBox.setVgrow(tabPane, Priority.ALWAYS);
+        content.getChildren().add(tabPane);
+
+        return content;
+    }
+
+    /**
      * Creates the working schedules management page.
      *
      * @return the schedules page content
      */
     private VBox createSchedulesPage() {
         VBox content = new VBox(20);
-        content.setPadding(new Insets(30));
+        content.setPadding(new Insets(20));
 
         Label title = new Label("Working Schedules");
         title.getStyleClass().add("page-title");
@@ -530,11 +570,6 @@ public class ControlPresenceApplication extends Application {
                 )
         );
 
-        nameColumn.setPrefWidth(200);
-        typeColumn.setPrefWidth(150);
-        daysColumn.setPrefWidth(250);
-        hoursColumn.setPrefWidth(250);
-
         table.getColumns().addAll(
                 nameColumn,
                 typeColumn,
@@ -542,14 +577,7 @@ public class ControlPresenceApplication extends Application {
                 hoursColumn
         );
 
-        table.setColumnResizePolicy(
-                TableView.CONSTRAINED_RESIZE_POLICY
-        );
-
-        ObservableList<Schedule> schedules =
-                FXCollections.observableArrayList();
-
-        table.setItems(schedules);
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
         Button addButton = new Button("Create Schedule");
         Button refreshButton = new Button("Refresh");
@@ -617,10 +645,7 @@ public class ControlPresenceApplication extends Application {
         nameField.setPromptText("For example: Morning Schedule");
 
         ComboBox<String> typeComboBox = new ComboBox<>();
-        typeComboBox.getItems().addAll(
-                "Continuous",
-                "Split"
-        );
+        typeComboBox.getItems().addAll("Continuous", "Split");
         typeComboBox.setValue("Continuous");
         typeComboBox.setMaxWidth(Double.MAX_VALUE);
 
@@ -653,7 +678,6 @@ public class ControlPresenceApplication extends Application {
                 new Label("to"),
                 firstEndField
         );
-        firstInterval.setAlignment(Pos.CENTER_LEFT);
 
         form.add(firstInterval, 1, 2);
 
@@ -665,7 +689,6 @@ public class ControlPresenceApplication extends Application {
                 new Label("to"),
                 secondEndField
         );
-        secondInterval.setAlignment(Pos.CENTER_LEFT);
 
         form.add(secondIntervalLabel, 0, 3);
         form.add(secondInterval, 1, 3);
@@ -695,7 +718,6 @@ public class ControlPresenceApplication extends Application {
         HBox secondDaysRow = new HBox(12);
 
         List<CheckBox> dayCheckBoxes = new ArrayList<>();
-
         DayOfWeek[] days = DayOfWeek.values();
 
         for (int i = 0; i < days.length; i++) {
@@ -789,6 +811,274 @@ public class ControlPresenceApplication extends Application {
                         "Invalid time. Enter the time using the HH:mm format."
                 );
                 return null;
+            } catch (RuntimeException exception) {
+                showError(exception.getMessage());
+                return null;
+            }
+        });
+
+        return dialog.showAndWait();
+    }
+
+    /**
+     * Creates the schedule assignments management page.
+     *
+     * @return the assignments page content
+     */
+    private VBox createScheduleAssignmentsPage() {
+        VBox content = new VBox(20);
+        content.setPadding(new Insets(20));
+
+        Label title = new Label("Schedule Assignments");
+        title.getStyleClass().add("page-title");
+
+        Label subtitle = new Label(
+                "Assign working schedules to people for specific periods."
+        );
+        subtitle.getStyleClass().add("muted-text");
+
+        TableView<ScheduleAssignment> table = new TableView<>();
+
+        TableColumn<ScheduleAssignment, String> employeeColumn =
+                new TableColumn<>("Employee Number");
+
+        employeeColumn.setCellValueFactory(
+                data -> new javafx.beans.property.SimpleStringProperty(
+                        data.getValue().person().employeeNumber()
+                )
+        );
+
+        TableColumn<ScheduleAssignment, String> personColumn =
+                new TableColumn<>("Full Name");
+
+        personColumn.setCellValueFactory(
+                data -> new javafx.beans.property.SimpleStringProperty(
+                        data.getValue().person().fullName()
+                )
+        );
+
+        TableColumn<ScheduleAssignment, String> scheduleColumn =
+                new TableColumn<>("Working Schedule");
+
+        scheduleColumn.setCellValueFactory(
+                data -> new javafx.beans.property.SimpleStringProperty(
+                        data.getValue().schedule().name()
+                )
+        );
+
+        TableColumn<ScheduleAssignment, String> startDateColumn =
+                new TableColumn<>("Start Date");
+
+        startDateColumn.setCellValueFactory(
+                data -> new javafx.beans.property.SimpleStringProperty(
+                        data.getValue().startDate().toString()
+                )
+        );
+
+        TableColumn<ScheduleAssignment, String> endDateColumn =
+                new TableColumn<>("End Date");
+
+        endDateColumn.setCellValueFactory(
+                data -> new javafx.beans.property.SimpleStringProperty(
+                        data.getValue().endDate()
+                                .map(LocalDate::toString)
+                                .orElse("Ongoing")
+                )
+        );
+
+        table.getColumns().addAll(
+                employeeColumn,
+                personColumn,
+                scheduleColumn,
+                startDateColumn,
+                endDateColumn
+        );
+
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+
+        Button assignButton = new Button("Assign Schedule");
+        Button refreshButton = new Button("Refresh");
+
+        assignButton.getStyleClass().add("schedule-add-button");
+        refreshButton.getStyleClass().add("schedule-refresh-button");
+
+        assignButton.setOnAction(event ->
+                showScheduleAssignmentDialog().ifPresent(assignment -> {
+                    try {
+                        createScheduleAssignmentService.create(assignment);
+                        refreshScheduleAssignments(table);
+                        showInformation(
+                                "Schedule assigned successfully."
+                        );
+                    } catch (RuntimeException exception) {
+                        showError(exception.getMessage());
+                    }
+                })
+        );
+
+        refreshButton.setOnAction(
+                event -> refreshScheduleAssignments(table)
+        );
+
+        HBox toolbar = new HBox(10, assignButton, refreshButton);
+        toolbar.setAlignment(Pos.CENTER_LEFT);
+
+        VBox.setVgrow(table, Priority.ALWAYS);
+
+        content.getChildren().addAll(
+                title,
+                subtitle,
+                toolbar,
+                table
+        );
+
+        refreshScheduleAssignments(table);
+
+        return content;
+    }
+
+    /**
+     * Opens a dialog to assign a schedule to a person.
+     *
+     * @return the resulting schedule assignment
+     */
+    private Optional<ScheduleAssignment> showScheduleAssignmentDialog() {
+        Dialog<ScheduleAssignment> dialog = new Dialog<>();
+
+        dialog.setTitle("Assign Working Schedule");
+        dialog.setHeaderText(
+                "Select a person, a schedule and the assignment period."
+        );
+
+        ButtonType saveButton = new ButtonType(
+                "Assign",
+                ButtonBar.ButtonData.OK_DONE
+        );
+
+        dialog.getDialogPane().getButtonTypes().addAll(
+                saveButton,
+                ButtonType.CANCEL
+        );
+
+        ComboBox<Person> personComboBox = new ComboBox<>();
+        personComboBox.getItems().setAll(peopleService.findAll());
+        personComboBox.setPromptText("Select a person");
+        personComboBox.setMaxWidth(Double.MAX_VALUE);
+
+        personComboBox.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(Person person) {
+                if (person == null) {
+                    return "";
+                }
+
+                return person.employeeNumber() + " - " + person.fullName();
+            }
+
+            @Override
+            public Person fromString(String value) {
+                return null;
+            }
+        });
+
+        ComboBox<Schedule> scheduleComboBox = new ComboBox<>();
+        scheduleComboBox.getItems().setAll(
+                consultScheduleService.findAll()
+        );
+        scheduleComboBox.setPromptText("Select a working schedule");
+        scheduleComboBox.setMaxWidth(Double.MAX_VALUE);
+
+        scheduleComboBox.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(Schedule schedule) {
+                return schedule == null ? "" : schedule.name();
+            }
+
+            @Override
+            public Schedule fromString(String value) {
+                return null;
+            }
+        });
+
+        DatePicker startDatePicker = new DatePicker(LocalDate.now());
+        DatePicker endDatePicker = new DatePicker();
+
+        startDatePicker.setMaxWidth(Double.MAX_VALUE);
+        endDatePicker.setMaxWidth(Double.MAX_VALUE);
+
+        endDatePicker.setPromptText("No end date");
+
+        Label informationLabel = new Label(
+                "Leave the end date empty for an ongoing assignment."
+        );
+        informationLabel.getStyleClass().add("muted-text");
+
+        GridPane form = new GridPane();
+        form.setHgap(12);
+        form.setVgap(12);
+        form.setPadding(new Insets(20));
+
+        form.add(new Label("Person:"), 0, 0);
+        form.add(personComboBox, 1, 0);
+
+        form.add(new Label("Working Schedule:"), 0, 1);
+        form.add(scheduleComboBox, 1, 1);
+
+        form.add(new Label("Start Date:"), 0, 2);
+        form.add(startDatePicker, 1, 2);
+
+        form.add(new Label("End Date:"), 0, 3);
+        form.add(endDatePicker, 1, 3);
+
+        form.add(informationLabel, 1, 4);
+
+        GridPane.setHgrow(personComboBox, Priority.ALWAYS);
+        GridPane.setHgrow(scheduleComboBox, Priority.ALWAYS);
+
+        dialog.getDialogPane().setContent(form);
+
+        dialog.setResultConverter(button -> {
+            if (button != saveButton) {
+                return null;
+            }
+
+            try {
+                Person person = personComboBox.getValue();
+                Schedule schedule = scheduleComboBox.getValue();
+                LocalDate startDate = startDatePicker.getValue();
+                LocalDate endDate = endDatePicker.getValue();
+
+                if (person == null) {
+                    throw new IllegalArgumentException(
+                            "Select a person."
+                    );
+                }
+
+                if (schedule == null) {
+                    throw new IllegalArgumentException(
+                            "Select a working schedule."
+                    );
+                }
+
+                if (startDate == null) {
+                    throw new IllegalArgumentException(
+                            "Select a start date."
+                    );
+                }
+
+                if (endDate != null && endDate.isBefore(startDate)) {
+                    throw new IllegalArgumentException(
+                            "End date cannot be before start date."
+                    );
+                }
+
+                return new ScheduleAssignment(
+                        UUID.randomUUID(),
+                        person,
+                        schedule,
+                        startDate,
+                        Optional.ofNullable(endDate)
+                );
 
             } catch (RuntimeException exception) {
                 showError(exception.getMessage());
@@ -797,6 +1087,50 @@ public class ControlPresenceApplication extends Application {
         });
 
         return dialog.showAndWait();
+    }
+
+    /**
+     * Reloads the schedules table from the database.
+     *
+     * @param table the table to refresh
+     */
+    private void refreshSchedules(TableView<Schedule> table) {
+        try {
+            table.getItems().setAll(consultScheduleService.findAll());
+        } catch (RuntimeException exception) {
+            showError(exception.getMessage());
+        }
+    }
+
+    /**
+     * Reloads the schedule assignments for all registered people.
+     *
+     * @param table the table to refresh
+     */
+    private void refreshScheduleAssignments(
+            TableView<ScheduleAssignment> table
+    ) {
+        try {
+            List<ScheduleAssignment> assignments = new ArrayList<>();
+
+            for (Person person : peopleService.findAll()) {
+                assignments.addAll(
+                        consultScheduleAssignmentService.findByPersonId(
+                                person.id()
+                        )
+                );
+            }
+
+            assignments.sort(
+                    (first, second) ->
+                            first.startDate().compareTo(second.startDate())
+            );
+
+            table.getItems().setAll(assignments);
+
+        } catch (RuntimeException exception) {
+            showError(exception.getMessage());
+        }
     }
 
     /**
@@ -813,19 +1147,6 @@ public class ControlPresenceApplication extends Application {
         }
 
         return LocalTime.parse(value.trim(), TIME_FORMATTER);
-    }
-
-    /**
-     * Reloads the schedules table from the database.
-     *
-     * @param table the table to refresh
-     */
-    private void refreshSchedules(TableView<Schedule> table) {
-        try {
-            table.getItems().setAll(consultScheduleService.findAll());
-        } catch (RuntimeException exception) {
-            showError(exception.getMessage());
-        }
     }
 
     /**
@@ -857,10 +1178,8 @@ public class ControlPresenceApplication extends Application {
 
         if (schedule instanceof ContinuousSchedule continuousSchedule) {
             workingDays = continuousSchedule.workingDays();
-
         } else if (schedule instanceof SplitSchedule splitSchedule) {
             workingDays = splitSchedule.workingDays();
-
         } else {
             return "Not available";
         }
@@ -981,7 +1300,7 @@ public class ControlPresenceApplication extends Application {
 
         VBox schedulesCard = createInfoCard(
                 "SCHEDULES",
-                "Working schedule management"
+                "Working schedules and assignments"
         );
 
         VBox attendanceCard = createInfoCard(
