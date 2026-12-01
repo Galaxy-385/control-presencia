@@ -254,10 +254,9 @@ public class ControlPresenceApplication extends Application {
             case "Dashboard" -> root.setCenter(createDashboard());
             case "People" -> root.setCenter(createPeoplePage());
             case "Schedules" -> root.setCenter(createSchedulesTabsPage());
-            case "Attendance" -> root.setCenter(createPlaceholderPage(
-                    "Attendance",
-                    "View and manage attendance records."
-            ));
+            case "Attendance" -> root.setCenter(
+                    new AttendancePage(new DatabaseConnection())
+            );
             case "Incidents" -> root.setCenter(createPlaceholderPage(
                     "Incidents",
                     "View and manage registered incidents."

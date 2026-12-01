@@ -355,3 +355,15 @@
 .alert .dialog-pane {
     -fx-background-color: white;
 }
+
+/* Attendance action buttons */
+
+.attendance-clock-in-button {
+    -fx-background-color: #e4f6ec;
+    -fx-text-fill: #21834b;
+}
+
+.attendance-clock-out-button {
+    -fx-background-color: #fff0f0;
+    -fx-text-fill: #d64545;
+}
