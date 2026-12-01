@@ -146,6 +146,18 @@
     -fx-text-fill: #45536a;
 }
 
+/* Schedule action buttons */
+
+.schedule-add-button {
+    -fx-background-color: #3478f6;
+    -fx-text-fill: white;
+}
+
+.schedule-refresh-button {
+    -fx-background-color: #edf0f5;
+    -fx-text-fill: #45536a;
+}
+
 /* =====================================================
    TABLE VIEW
    ===================================================== */
@@ -227,6 +239,76 @@
     -fx-background-color: white;
     -fx-border-color: #3478f6;
     -fx-border-width: 1.5;
+}
+
+/* =====================================================
+   COMBO BOX
+   ===================================================== */
+
+.combo-box {
+    -fx-background-color: #f8fafd;
+    -fx-border-color: #dfe5ee;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-padding: 4;
+}
+
+.combo-box:focused {
+    -fx-border-color: #3478f6;
+}
+
+.combo-box .list-cell {
+    -fx-text-fill: #26344a;
+    -fx-font-size: 13px;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: white;
+    -fx-border-color: #dfe5ee;
+}
+
+.combo-box-popup .list-cell {
+    -fx-padding: 9 12;
+    -fx-background-color: white;
+    -fx-text-fill: #344158;
+}
+
+.combo-box-popup .list-cell:hover {
+    -fx-background-color: #eaf1ff;
+}
+
+/* =====================================================
+   CHECK BOXES
+   ===================================================== */
+
+.schedule-days-container {
+    -fx-background-color: #f8fafd;
+    -fx-background-radius: 8;
+    -fx-border-color: #e5eaf1;
+    -fx-border-radius: 8;
+    -fx-padding: 12;
+}
+
+.check-box {
+    -fx-text-fill: #344158;
+    -fx-font-size: 12px;
+    -fx-cursor: hand;
+}
+
+.check-box .box {
+    -fx-background-color: white;
+    -fx-border-color: #cbd4e1;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+}
+
+.check-box:selected .box {
+    -fx-background-color: #3478f6;
+    -fx-border-color: #3478f6;
+}
+
+.check-box:selected .mark {
+    -fx-background-color: white;
 }
 
 /* =====================================================

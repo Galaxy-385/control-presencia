@@ -11,6 +11,8 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -27,11 +29,29 @@ import javafx.stage.Stage;
 
 import software.ulpgc.controlpresence.adapters.out.persistence.postgresql.DatabaseConnection;
 import software.ulpgc.controlpresence.adapters.out.persistence.postgresql.repository.PostgreSqlPersonRepository;
+import software.ulpgc.controlpresence.adapters.out.persistence.postgresql.repository.PostgreSqlScheduleRepository;
 import software.ulpgc.controlpresence.application.usecase.people.PeopleService;
+import software.ulpgc.controlpresence.application.usecase.scheduling.ConsultScheduleService;
+import software.ulpgc.controlpresence.application.usecase.scheduling.CreateScheduleService;
+import software.ulpgc.controlpresence.domain.model.ContinuousSchedule;
 import software.ulpgc.controlpresence.domain.model.Person;
+import software.ulpgc.controlpresence.domain.model.Schedule;
+import software.ulpgc.controlpresence.domain.model.SplitSchedule;
+import software.ulpgc.controlpresence.domain.model.TimeSlot;
 
+import java.time.DayOfWeek;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.TextStyle;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Main JavaFX application for ControlPresence.
@@ -40,15 +60,32 @@ import java.util.UUID;
  */
 public class ControlPresenceApplication extends Application {
 
+    private static final DateTimeFormatter TIME_FORMATTER =
+            DateTimeFormatter.ofPattern("HH:mm");
+
     private BorderPane root;
     private Button activeButton;
+
     private PeopleService peopleService;
+    private ConsultScheduleService consultScheduleService;
+    private CreateScheduleService createScheduleService;
 
     @Override
     public void start(Stage stage) {
+        DatabaseConnection databaseConnection = new DatabaseConnection();
+
         peopleService = new PeopleService(
-                new PostgreSqlPersonRepository(new DatabaseConnection())
+                new PostgreSqlPersonRepository(databaseConnection)
         );
+
+        PostgreSqlScheduleRepository scheduleRepository =
+                new PostgreSqlScheduleRepository(databaseConnection);
+
+        consultScheduleService =
+                new ConsultScheduleService(scheduleRepository);
+
+        createScheduleService =
+                new CreateScheduleService(scheduleRepository);
 
         root = new BorderPane();
 
@@ -172,10 +209,7 @@ public class ControlPresenceApplication extends Application {
         switch (page) {
             case "Dashboard" -> root.setCenter(createDashboard());
             case "People" -> root.setCenter(createPeoplePage());
-            case "Schedules" -> root.setCenter(createPlaceholderPage(
-                    "Schedules",
-                    "Manage working schedules and shifts."
-            ));
+            case "Schedules" -> root.setCenter(createSchedulesPage());
             case "Attendance" -> root.setCenter(createPlaceholderPage(
                     "Attendance",
                     "View and manage attendance records."
@@ -439,6 +473,438 @@ public class ControlPresenceApplication extends Application {
         } catch (RuntimeException exception) {
             showError(exception.getMessage());
         }
+    }
+
+    /**
+     * Creates the working schedules management page.
+     *
+     * @return the schedules page content
+     */
+    private VBox createSchedulesPage() {
+        VBox content = new VBox(20);
+        content.setPadding(new Insets(30));
+
+        Label title = new Label("Working Schedules");
+        title.getStyleClass().add("page-title");
+
+        Label subtitle = new Label(
+                "Create and consult continuous and split working schedules."
+        );
+        subtitle.getStyleClass().add("muted-text");
+
+        TableView<Schedule> table = new TableView<>();
+
+        TableColumn<Schedule, String> nameColumn =
+                new TableColumn<>("Schedule Name");
+
+        nameColumn.setCellValueFactory(
+                data -> new javafx.beans.property.SimpleStringProperty(
+                        data.getValue().name()
+                )
+        );
+
+        TableColumn<Schedule, String> typeColumn =
+                new TableColumn<>("Schedule Type");
+
+        typeColumn.setCellValueFactory(
+                data -> new javafx.beans.property.SimpleStringProperty(
+                        getScheduleType(data.getValue())
+                )
+        );
+
+        TableColumn<Schedule, String> daysColumn =
+                new TableColumn<>("Working Days");
+
+        daysColumn.setCellValueFactory(
+                data -> new javafx.beans.property.SimpleStringProperty(
+                        getScheduleWorkingDays(data.getValue())
+                )
+        );
+
+        TableColumn<Schedule, String> hoursColumn =
+                new TableColumn<>("Working Hours");
+
+        hoursColumn.setCellValueFactory(
+                data -> new javafx.beans.property.SimpleStringProperty(
+                        getScheduleHours(data.getValue())
+                )
+        );
+
+        nameColumn.setPrefWidth(200);
+        typeColumn.setPrefWidth(150);
+        daysColumn.setPrefWidth(250);
+        hoursColumn.setPrefWidth(250);
+
+        table.getColumns().addAll(
+                nameColumn,
+                typeColumn,
+                daysColumn,
+                hoursColumn
+        );
+
+        table.setColumnResizePolicy(
+                TableView.CONSTRAINED_RESIZE_POLICY
+        );
+
+        ObservableList<Schedule> schedules =
+                FXCollections.observableArrayList();
+
+        table.setItems(schedules);
+
+        Button addButton = new Button("Create Schedule");
+        Button refreshButton = new Button("Refresh");
+
+        addButton.getStyleClass().add("schedule-add-button");
+        refreshButton.getStyleClass().add("schedule-refresh-button");
+
+        addButton.setOnAction(event ->
+                showScheduleDialog().ifPresent(schedule -> {
+                    try {
+                        createScheduleService.create(schedule);
+                        refreshSchedules(table);
+                        showInformation(
+                                "Working schedule created successfully."
+                        );
+                    } catch (RuntimeException exception) {
+                        showError(exception.getMessage());
+                    }
+                })
+        );
+
+        refreshButton.setOnAction(event -> refreshSchedules(table));
+
+        HBox toolbar = new HBox(10, addButton, refreshButton);
+        toolbar.setAlignment(Pos.CENTER_LEFT);
+
+        VBox.setVgrow(table, Priority.ALWAYS);
+
+        content.getChildren().addAll(
+                title,
+                subtitle,
+                toolbar,
+                table
+        );
+
+        refreshSchedules(table);
+
+        return content;
+    }
+
+    /**
+     * Opens a dialog to create a continuous or split schedule.
+     *
+     * @return the resulting schedule
+     */
+    private Optional<Schedule> showScheduleDialog() {
+        Dialog<Schedule> dialog = new Dialog<>();
+
+        dialog.setTitle("Create Working Schedule");
+        dialog.setHeaderText(
+                "Enter the schedule information and working days."
+        );
+
+        ButtonType saveButton = new ButtonType(
+                "Create",
+                ButtonBar.ButtonData.OK_DONE
+        );
+
+        dialog.getDialogPane().getButtonTypes().addAll(
+                saveButton,
+                ButtonType.CANCEL
+        );
+
+        TextField nameField = new TextField();
+        nameField.setPromptText("For example: Morning Schedule");
+
+        ComboBox<String> typeComboBox = new ComboBox<>();
+        typeComboBox.getItems().addAll(
+                "Continuous",
+                "Split"
+        );
+        typeComboBox.setValue("Continuous");
+        typeComboBox.setMaxWidth(Double.MAX_VALUE);
+
+        TextField firstStartField = new TextField();
+        TextField firstEndField = new TextField();
+        TextField secondStartField = new TextField();
+        TextField secondEndField = new TextField();
+
+        firstStartField.setPromptText("08:00");
+        firstEndField.setPromptText("16:00");
+        secondStartField.setPromptText("16:00");
+        secondEndField.setPromptText("20:00");
+
+        GridPane form = new GridPane();
+        form.setHgap(12);
+        form.setVgap(12);
+        form.setPadding(new Insets(20));
+
+        form.add(new Label("Schedule name:"), 0, 0);
+        form.add(nameField, 1, 0);
+
+        form.add(new Label("Schedule type:"), 0, 1);
+        form.add(typeComboBox, 1, 1);
+
+        form.add(new Label("First interval:"), 0, 2);
+
+        HBox firstInterval = new HBox(
+                8,
+                firstStartField,
+                new Label("to"),
+                firstEndField
+        );
+        firstInterval.setAlignment(Pos.CENTER_LEFT);
+
+        form.add(firstInterval, 1, 2);
+
+        Label secondIntervalLabel = new Label("Second interval:");
+
+        HBox secondInterval = new HBox(
+                8,
+                secondStartField,
+                new Label("to"),
+                secondEndField
+        );
+        secondInterval.setAlignment(Pos.CENTER_LEFT);
+
+        form.add(secondIntervalLabel, 0, 3);
+        form.add(secondInterval, 1, 3);
+
+        secondIntervalLabel.setVisible(false);
+        secondIntervalLabel.setManaged(false);
+        secondInterval.setVisible(false);
+        secondInterval.setManaged(false);
+
+        typeComboBox.valueProperty().addListener(
+                (observable, oldValue, newValue) -> {
+                    boolean split = "Split".equals(newValue);
+
+                    secondIntervalLabel.setVisible(split);
+                    secondIntervalLabel.setManaged(split);
+                    secondInterval.setVisible(split);
+                    secondInterval.setManaged(split);
+                }
+        );
+
+        Label daysLabel = new Label("Working days:");
+
+        VBox daysContainer = new VBox(8);
+        daysContainer.getStyleClass().add("schedule-days-container");
+
+        HBox firstDaysRow = new HBox(12);
+        HBox secondDaysRow = new HBox(12);
+
+        List<CheckBox> dayCheckBoxes = new ArrayList<>();
+
+        DayOfWeek[] days = DayOfWeek.values();
+
+        for (int i = 0; i < days.length; i++) {
+            DayOfWeek day = days[i];
+
+            CheckBox checkBox = new CheckBox(
+                    day.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
+            );
+
+            dayCheckBoxes.add(checkBox);
+
+            if (i < 4) {
+                firstDaysRow.getChildren().add(checkBox);
+            } else {
+                secondDaysRow.getChildren().add(checkBox);
+            }
+        }
+
+        daysContainer.getChildren().addAll(
+                firstDaysRow,
+                secondDaysRow
+        );
+
+        form.add(daysLabel, 0, 4);
+        form.add(daysContainer, 1, 4);
+
+        GridPane.setHgrow(nameField, Priority.ALWAYS);
+        GridPane.setHgrow(typeComboBox, Priority.ALWAYS);
+
+        dialog.getDialogPane().setContent(form);
+
+        dialog.setResultConverter(button -> {
+            if (button != saveButton) {
+                return null;
+            }
+
+            try {
+                String name = nameField.getText().trim();
+
+                if (name.isBlank()) {
+                    throw new IllegalArgumentException(
+                            "Schedule name is required."
+                    );
+                }
+
+                Set<DayOfWeek> workingDays =
+                        EnumSet.noneOf(DayOfWeek.class);
+
+                for (int i = 0; i < days.length; i++) {
+                    if (dayCheckBoxes.get(i).isSelected()) {
+                        workingDays.add(days[i]);
+                    }
+                }
+
+                if (workingDays.isEmpty()) {
+                    throw new IllegalArgumentException(
+                            "Select at least one working day."
+                    );
+                }
+
+                TimeSlot firstTimeSlot = new TimeSlot(
+                        parseTime(firstStartField.getText()),
+                        parseTime(firstEndField.getText())
+                );
+
+                UUID id = UUID.randomUUID();
+
+                if ("Continuous".equals(typeComboBox.getValue())) {
+                    return new ContinuousSchedule(
+                            id,
+                            name,
+                            firstTimeSlot,
+                            workingDays
+                    );
+                }
+
+                TimeSlot secondTimeSlot = new TimeSlot(
+                        parseTime(secondStartField.getText()),
+                        parseTime(secondEndField.getText())
+                );
+
+                return new SplitSchedule(
+                        id,
+                        name,
+                        List.of(firstTimeSlot, secondTimeSlot),
+                        workingDays
+                );
+
+            } catch (DateTimeParseException exception) {
+                showError(
+                        "Invalid time. Enter the time using the HH:mm format."
+                );
+                return null;
+
+            } catch (RuntimeException exception) {
+                showError(exception.getMessage());
+                return null;
+            }
+        });
+
+        return dialog.showAndWait();
+    }
+
+    /**
+     * Parses a time entered using the HH:mm format.
+     *
+     * @param value the time text
+     * @return the parsed local time
+     */
+    private LocalTime parseTime(String value) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(
+                    "All time fields are required."
+            );
+        }
+
+        return LocalTime.parse(value.trim(), TIME_FORMATTER);
+    }
+
+    /**
+     * Reloads the schedules table from the database.
+     *
+     * @param table the table to refresh
+     */
+    private void refreshSchedules(TableView<Schedule> table) {
+        try {
+            table.getItems().setAll(consultScheduleService.findAll());
+        } catch (RuntimeException exception) {
+            showError(exception.getMessage());
+        }
+    }
+
+    /**
+     * Returns the display name of a schedule type.
+     *
+     * @param schedule the schedule
+     * @return the schedule type
+     */
+    private String getScheduleType(Schedule schedule) {
+        if (schedule instanceof ContinuousSchedule) {
+            return "Continuous";
+        }
+
+        if (schedule instanceof SplitSchedule) {
+            return "Split";
+        }
+
+        return "Other";
+    }
+
+    /**
+     * Returns the working days of a schedule in display format.
+     *
+     * @param schedule the schedule
+     * @return the working days
+     */
+    private String getScheduleWorkingDays(Schedule schedule) {
+        Set<DayOfWeek> workingDays;
+
+        if (schedule instanceof ContinuousSchedule continuousSchedule) {
+            workingDays = continuousSchedule.workingDays();
+
+        } else if (schedule instanceof SplitSchedule splitSchedule) {
+            workingDays = splitSchedule.workingDays();
+
+        } else {
+            return "Not available";
+        }
+
+        return workingDays.stream()
+                .sorted()
+                .map(day -> day.getDisplayName(
+                        TextStyle.SHORT,
+                        Locale.ENGLISH
+                ))
+                .collect(Collectors.joining(", "));
+    }
+
+    /**
+     * Returns the working intervals of a schedule in display format.
+     *
+     * @param schedule the schedule
+     * @return the working intervals
+     */
+    private String getScheduleHours(Schedule schedule) {
+        if (schedule instanceof ContinuousSchedule continuousSchedule) {
+            return formatTimeSlot(continuousSchedule.timeSlot());
+        }
+
+        if (schedule instanceof SplitSchedule splitSchedule) {
+            return splitSchedule.timeSlots()
+                    .stream()
+                    .map(this::formatTimeSlot)
+                    .collect(Collectors.joining(" / "));
+        }
+
+        return "Not available";
+    }
+
+    /**
+     * Formats a time interval.
+     *
+     * @param timeSlot the interval to format
+     * @return the formatted interval
+     */
+    private String formatTimeSlot(TimeSlot timeSlot) {
+        return timeSlot.startTime().format(TIME_FORMATTER)
+                + " - "
+                + timeSlot.endTime().format(TIME_FORMATTER);
     }
 
     /**
