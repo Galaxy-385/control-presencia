@@ -1,4 +1,20 @@
 
+CREATE TABLE IF NOT EXISTS people (
+                                      id UUID PRIMARY KEY,
+                                      employee_number TEXT NOT NULL,
+                                      full_name TEXT NOT NULL,
+
+                                      CONSTRAINT uq_people_employee_number
+                                      UNIQUE (employee_number),
+
+    CONSTRAINT chk_people_employee_number
+    CHECK (BTRIM(employee_number) <> ''),
+
+    CONSTRAINT chk_people_full_name
+    CHECK (BTRIM(full_name) <> '')
+    );
+
+
 CREATE TABLE IF NOT EXISTS attendance_records (
                                                   id UUID PRIMARY KEY,
                                                   person_id UUID NOT NULL,
@@ -27,6 +43,7 @@ CREATE TABLE IF NOT EXISTS schedules (
     CHECK (schedule_type IN ('CONTINUOUS', 'SPLIT'))
     );
 
+
 CREATE TABLE IF NOT EXISTS schedule_time_slots (
                                                    id UUID PRIMARY KEY,
                                                    schedule_id UUID NOT NULL,
@@ -48,6 +65,7 @@ CREATE TABLE IF NOT EXISTS schedule_time_slots (
     CONSTRAINT chk_time_slot_times
     CHECK (start_time <> end_time)
     );
+
 
 CREATE TABLE IF NOT EXISTS schedule_working_days (
                                                      schedule_id UUID NOT NULL,
@@ -77,10 +95,12 @@ CREATE TABLE IF NOT EXISTS schedule_assignments (
                                                     end_date DATE,
 
                                                     CONSTRAINT fk_assignment_person
-                                                    FOREIGN KEY (person_id) REFERENCES people(id),
+                                                    FOREIGN KEY (person_id)
+    REFERENCES people(id),
 
     CONSTRAINT fk_assignment_schedule
-    FOREIGN KEY (schedule_id) REFERENCES schedules(id),
+    FOREIGN KEY (schedule_id)
+    REFERENCES schedules(id),
 
     CONSTRAINT chk_assignment_dates
     CHECK (end_date IS NULL OR end_date >= start_date)
@@ -97,7 +117,8 @@ CREATE TABLE IF NOT EXISTS on_call_duties (
                                               end_date_time TIMESTAMP NOT NULL,
 
                                               CONSTRAINT fk_on_call_person
-                                              FOREIGN KEY (person_id) REFERENCES people(id),
+                                              FOREIGN KEY (person_id)
+    REFERENCES people(id),
 
     CONSTRAINT chk_on_call_dates
     CHECK (end_date_time > start_date_time)
@@ -115,7 +136,8 @@ CREATE TABLE IF NOT EXISTS incidents (
     description TEXT NOT NULL,
 
     CONSTRAINT fk_incident_person
-    FOREIGN KEY (person_id) REFERENCES people(id),
+    FOREIGN KEY (person_id)
+    REFERENCES people(id),
 
     CONSTRAINT chk_incident_type
     CHECK (incident_type IN (

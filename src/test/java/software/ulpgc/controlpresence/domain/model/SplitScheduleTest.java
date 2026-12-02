@@ -1,3 +1,4 @@
+
 package software.ulpgc.controlpresence.domain.model;
 
 import org.junit.jupiter.api.Test;
@@ -89,6 +90,75 @@ class SplitScheduleTest {
     void shouldRejectEmptyWorkingDays() {
         assertThrows(IllegalArgumentException.class, () ->
                 new SplitSchedule(UUID.randomUUID(), "Restaurant Schedule", timeSlots, Set.of())
+        );
+    }
+
+    @Test
+    void shouldRejectOverlappingTimeSlots() {
+        List<TimeSlot> overlappingSlots = List.of(
+                new TimeSlot(
+                        LocalTime.of(9, 0),
+                        LocalTime.of(13, 0)
+                ),
+                new TimeSlot(
+                        LocalTime.of(12, 0),
+                        LocalTime.of(16, 0)
+                )
+        );
+
+        assertThrows(IllegalArgumentException.class, () ->
+                new SplitSchedule(
+                        UUID.randomUUID(),
+                        "Overlapping Schedule",
+                        overlappingSlots,
+                        workingDays
+                )
+        );
+    }
+
+    @Test
+    void shouldRejectOverlappingOvernightTimeSlots() {
+        List<TimeSlot> overlappingSlots = List.of(
+                new TimeSlot(
+                        LocalTime.of(22, 0),
+                        LocalTime.of(6, 0)
+                ),
+                new TimeSlot(
+                        LocalTime.of(5, 0),
+                        LocalTime.of(8, 0)
+                )
+        );
+
+        assertThrows(IllegalArgumentException.class, () ->
+                new SplitSchedule(
+                        UUID.randomUUID(),
+                        "Overnight Schedule",
+                        overlappingSlots,
+                        workingDays
+                )
+        );
+    }
+
+    @Test
+    void shouldAllowAdjacentTimeSlots() {
+        List<TimeSlot> adjacentSlots = List.of(
+                new TimeSlot(
+                        LocalTime.of(9, 0),
+                        LocalTime.of(13, 0)
+                ),
+                new TimeSlot(
+                        LocalTime.of(13, 0),
+                        LocalTime.of(17, 0)
+                )
+        );
+
+        assertDoesNotThrow(() ->
+                new SplitSchedule(
+                        UUID.randomUUID(),
+                        "Adjacent Schedule",
+                        adjacentSlots,
+                        workingDays
+                )
         );
     }
 
