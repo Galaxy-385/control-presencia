@@ -438,3 +438,40 @@
 .attendance-summary-panel .text-field {
     -fx-background-color: #f8fafd;
 }
+
+
+/* =====================================================
+   INCIDENTS
+   ===================================================== */
+
+.incident-register-button {
+    -fx-background-color: #3478f6;
+    -fx-text-fill: white;
+}
+
+.incident-consult-button {
+    -fx-background-color: #3478f6;
+    -fx-text-fill: white;
+}
+
+.incident-refresh-button {
+    -fx-background-color: #edf0f5;
+    -fx-text-fill: #45536a;
+}
+
+.text-area {
+    -fx-background-color: #f8fafd;
+    -fx-border-color: #dfe5ee;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-font-size: 13px;
+}
+
+.text-area:focused {
+    -fx-border-color: #3478f6;
+}
+
+.text-area .content {
+    -fx-background-color: #f8fafd;
+    -fx-background-radius: 7;
+}

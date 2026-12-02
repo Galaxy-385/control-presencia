@@ -1,6 +1,7 @@
 
 package software.ulpgc.controlpresence.adapters.in.desktop;
 
+import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -27,7 +28,6 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
-import javafx.application.Application;
 
 import software.ulpgc.controlpresence.adapters.out.persistence.postgresql.DatabaseConnection;
 import software.ulpgc.controlpresence.adapters.out.persistence.postgresql.repository.PostgreSqlPersonRepository;
@@ -262,10 +262,9 @@ public class ControlPresenceApplication extends Application {
             case "Reports" -> root.setCenter(
                     new ReportsPage(new DatabaseConnection())
             );
-            case "Incidents" -> root.setCenter(createPlaceholderPage(
-                    "Incidents",
-                    "View and manage registered incidents."
-            ));
+            case "Incidents" -> root.setCenter(
+                    new IncidentsPage(new DatabaseConnection())
+            );
             default -> root.setCenter(createDashboard());
         }
     }
@@ -1646,49 +1645,5 @@ public class ControlPresenceApplication extends Application {
         );
 
         return card;
-    }
-
-    /**
-     * Creates a temporary page for sections that are not implemented yet.
-     *
-     * @param title the page title
-     * @param description the page description
-     * @return the page content
-     */
-    private VBox createPlaceholderPage(String title, String description) {
-        VBox content = new VBox(15);
-        content.setPadding(new Insets(30));
-        content.setAlignment(Pos.TOP_LEFT);
-
-        Label pageTitle = new Label(title);
-        pageTitle.getStyleClass().add("page-title");
-
-        Label pageDescription = new Label(description);
-        pageDescription.getStyleClass().add("muted-text");
-
-        VBox informationCard = new VBox(10);
-        informationCard.getStyleClass().add("card");
-
-        Label message = new Label("Section under development");
-        message.getStyleClass().add("card-value");
-
-        Label explanation = new Label(
-                "This section will be implemented in the next " +
-                        "development stages of ControlPresence."
-        );
-        explanation.getStyleClass().add("muted-text");
-
-        informationCard.getChildren().addAll(
-                message,
-                explanation
-        );
-
-        content.getChildren().addAll(
-                pageTitle,
-                pageDescription,
-                informationCard
-        );
-
-        return content;
     }
 }
