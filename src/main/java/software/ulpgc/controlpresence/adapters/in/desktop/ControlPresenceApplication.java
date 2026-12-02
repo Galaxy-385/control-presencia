@@ -1,4 +1,3 @@
-
 package software.ulpgc.controlpresence.adapters.in.desktop;
 
 import javafx.application.Application;
@@ -1557,93 +1556,6 @@ public class ControlPresenceApplication extends Application {
      * @return the dashboard content
      */
     private VBox createDashboard() {
-        VBox content = new VBox(20);
-        content.setPadding(new Insets(30));
-
-        Label title = new Label("Dashboard");
-        title.getStyleClass().add("page-title");
-
-        Label subtitle = new Label(
-                "Welcome to the ControlPresence attendance management system."
-        );
-        subtitle.getStyleClass().add("muted-text");
-
-        VBox welcomeCard = new VBox(10);
-        welcomeCard.getStyleClass().add("card");
-
-        Label welcomeTitle = new Label("Welcome to ControlPresence");
-        welcomeTitle.getStyleClass().add("card-value");
-
-        Label description = new Label(
-                "Manage people, schedules, attendance and incidents " +
-                        "from one centralized application."
-        );
-        description.getStyleClass().add("muted-text");
-
-        welcomeCard.getChildren().addAll(
-                welcomeTitle,
-                description
-        );
-
-        Label summaryTitle = new Label("Application Modules");
-        summaryTitle.getStyleClass().add("page-title");
-
-        VBox peopleCard = createInfoCard(
-                "PEOPLE",
-                "People management"
-        );
-
-        VBox schedulesCard = createInfoCard(
-                "SCHEDULES",
-                "Working schedules and assignments"
-        );
-
-        VBox attendanceCard = createInfoCard(
-                "ATTENDANCE",
-                "Attendance records"
-        );
-
-        VBox incidentsCard = createInfoCard(
-                "INCIDENTS",
-                "Incident management"
-        );
-
-        content.getChildren().addAll(
-                title,
-                subtitle,
-                welcomeCard,
-                summaryTitle,
-                peopleCard,
-                schedulesCard,
-                attendanceCard,
-                incidentsCard
-        );
-
-        return content;
-    }
-
-    /**
-     * Creates an informational card for a dashboard section.
-     *
-     * @param title the card title
-     * @param description the card description
-     * @return the configured card
-     */
-    private VBox createInfoCard(String title, String description) {
-        VBox card = new VBox(8);
-        card.getStyleClass().add("card");
-
-        Label cardTitle = new Label(title);
-        cardTitle.getStyleClass().add("card-title");
-
-        Label cardDescription = new Label(description);
-        cardDescription.getStyleClass().add("muted-text");
-
-        card.getChildren().addAll(
-                cardTitle,
-                cardDescription
-        );
-
-        return card;
+        return new DashboardPage(new DatabaseConnection());
     }
 }
