@@ -29,9 +29,7 @@ import software.ulpgc.controlpresence.domain.model.Person;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * JavaFX page for registering and consulting attendance incidents.
- */
+
 public class IncidentsPage extends VBox {
 
     private final ComboBox<Person> personComboBox = new ComboBox<>();
@@ -54,11 +52,7 @@ public class IncidentsPage extends VBox {
     private final RegisterIncidentService registerIncidentService;
     private final ConsultIncidentService consultIncidentService;
 
-    /**
-     * Creates the incidents page and initializes its services.
-     *
-     * @param databaseConnection the database connection provider
-     */
+    
     public IncidentsPage(DatabaseConnection databaseConnection) {
         PostgreSqlPersonRepository personRepository =
                 new PostgreSqlPersonRepository(databaseConnection);
@@ -79,11 +73,7 @@ public class IncidentsPage extends VBox {
         initialize(personRepository.findAll());
     }
 
-    /**
-     * Builds the incidents interface.
-     *
-     * @param people the registered people
-     */
+    
     private void initialize(List<Person> people) {
         setSpacing(20);
         setPadding(new Insets(30));
@@ -114,11 +104,7 @@ public class IncidentsPage extends VBox {
         );
     }
 
-    /**
-     * Configures the employee selector.
-     *
-     * @param people the registered people
-     */
+    
     private void configurePersonSelector(List<Person> people) {
         personComboBox.getItems().setAll(people);
         personComboBox.setPromptText("Select an employee");
@@ -143,9 +129,7 @@ public class IncidentsPage extends VBox {
         });
     }
 
-    /**
-     * Configures the incident type selector.
-     */
+    
     private void configureIncidentTypeSelector() {
         incidentTypeComboBox.getItems().setAll(IncidentType.values());
         incidentTypeComboBox.setPromptText("Select incident type");
@@ -168,11 +152,7 @@ public class IncidentsPage extends VBox {
         });
     }
 
-    /**
-     * Creates the incident registration panel.
-     *
-     * @return the configured registration panel
-     */
+    
     private VBox createRegistrationPanel() {
         Label sectionTitle = new Label("Register Incident");
         sectionTitle.getStyleClass().add("attendance-summary-title");
@@ -227,11 +207,7 @@ public class IncidentsPage extends VBox {
         return panel;
     }
 
-    /**
-     * Creates the incident consultation filters panel.
-     *
-     * @return the configured filters panel
-     */
+    
     private VBox createFiltersPanel() {
         Label sectionTitle = new Label("Incident History");
         sectionTitle.getStyleClass().add("attendance-summary-title");
@@ -277,9 +253,7 @@ public class IncidentsPage extends VBox {
         return panel;
     }
 
-    /**
-     * Configures the incidents table.
-     */
+    
     private void configureIncidentTable() {
         TableColumn<Incident, String> employeeColumn =
                 new TableColumn<>("Employee Number");
@@ -343,9 +317,7 @@ public class IncidentsPage extends VBox {
         );
     }
 
-    /**
-     * Registers an incident using the selected information.
-     */
+    
     private void registerIncident() {
         Person person = personComboBox.getValue();
         LocalDate date = incidentDatePicker.getValue();
@@ -392,9 +364,7 @@ public class IncidentsPage extends VBox {
         }
     }
 
-    /**
-     * Consults incidents for the selected employee and date range.
-     */
+    
     private void consultIncidents() {
         Person person = personComboBox.getValue();
         LocalDate startDate = startDatePicker.getValue();
@@ -429,9 +399,7 @@ public class IncidentsPage extends VBox {
         }
     }
 
-    /**
-     * Reloads the employee selector.
-     */
+    
     private void refreshPeople() {
         try {
             Person selected = personComboBox.getValue();
@@ -457,12 +425,7 @@ public class IncidentsPage extends VBox {
         }
     }
 
-    /**
-     * Converts an incident type into a readable label.
-     *
-     * @param type the incident type
-     * @return the formatted incident type
-     */
+    
     private String formatIncidentType(IncidentType type) {
         return switch (type) {
             case ABSENCE -> "Absence";
@@ -472,11 +435,7 @@ public class IncidentsPage extends VBox {
         };
     }
 
-    /**
-     * Displays an information message.
-     *
-     * @param message the message to display
-     */
+    
     private void showInformation(String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("Incidents");
@@ -485,11 +444,7 @@ public class IncidentsPage extends VBox {
         alert.showAndWait();
     }
 
-    /**
-     * Displays an error message.
-     *
-     * @param message the message to display
-     */
+    
     private void showError(String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Incidents Error");

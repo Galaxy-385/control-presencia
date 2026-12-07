@@ -15,9 +15,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * PostgreSQL implementation of the person repository.
- */
+
 public class PostgreSqlPersonRepository implements PersonRepository {
 
     private static final String FIND_BY_ID_QUERY = """
@@ -47,11 +45,7 @@ public class PostgreSqlPersonRepository implements PersonRepository {
 
     private final DatabaseConnection databaseConnection;
 
-    /**
-     * Creates the repository using the database connection provider.
-     *
-     * @param databaseConnection the database connection provider
-     */
+    
     public PostgreSqlPersonRepository(
             DatabaseConnection databaseConnection
     ) {
@@ -61,12 +55,7 @@ public class PostgreSqlPersonRepository implements PersonRepository {
         );
     }
 
-    /**
-     * Finds a person by their unique identifier.
-     *
-     * @param id the person's identifier
-     * @return an optional containing the person if found
-     */
+    
     @Override
     public Optional<Person> findById(UUID id) {
         Objects.requireNonNull(id, "Person ID cannot be null");
@@ -93,11 +82,7 @@ public class PostgreSqlPersonRepository implements PersonRepository {
         }
     }
 
-    /**
-     * Retrieves all registered people.
-     *
-     * @return all people ordered by their name
-     */
+    
     @Override
     public List<Person> findAll() {
         List<Person> people = new ArrayList<>();
@@ -121,12 +106,7 @@ public class PostgreSqlPersonRepository implements PersonRepository {
         }
     }
 
-    /**
-     * Saves a person or updates an existing one.
-     *
-     * @param person the person to save
-     * @return the saved person
-     */
+    
     @Override
     public Person save(Person person) {
         Objects.requireNonNull(person, "Person cannot be null");
@@ -151,14 +131,7 @@ public class PostgreSqlPersonRepository implements PersonRepository {
         }
     }
 
-    /**
-     * Deletes a person by their identifier.
-     *
-     * A person cannot be deleted while related database records exist.
-     *
-     * @param id the person's identifier
-     * @return true if a person was deleted, false otherwise
-     */
+    
     @Override
     public boolean deleteById(UUID id) {
         Objects.requireNonNull(id, "Person ID cannot be null");
@@ -187,13 +160,7 @@ public class PostgreSqlPersonRepository implements PersonRepository {
         }
     }
 
-    /**
-     * Maps a database row to a person.
-     *
-     * @param resultSet the query result
-     * @return the mapped person
-     * @throws SQLException if a database access error occurs
-     */
+    
     private Person mapPerson(ResultSet resultSet) throws SQLException {
         return new Person(
                 resultSet.getObject("id", UUID.class),

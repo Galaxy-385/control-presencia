@@ -22,9 +22,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * PostgreSQL implementation of the schedule repository.
- */
+
 public class PostgreSqlScheduleRepository implements ScheduleRepository {
 
     private static final String SAVE_SCHEDULE_QUERY = """
@@ -84,11 +82,7 @@ public class PostgreSqlScheduleRepository implements ScheduleRepository {
 
     private final DatabaseConnection databaseConnection;
 
-    /**
-     * Creates the repository using the database connection provider.
-     *
-     * @param databaseConnection the database connection provider
-     */
+    
     public PostgreSqlScheduleRepository(
             DatabaseConnection databaseConnection
     ) {
@@ -98,12 +92,7 @@ public class PostgreSqlScheduleRepository implements ScheduleRepository {
         );
     }
 
-    /**
-     * Saves or updates a working schedule and its associated information.
-     *
-     * @param schedule the schedule to save
-     * @return the saved schedule
-     */
+    
     @Override
     public Schedule save(Schedule schedule) {
         Objects.requireNonNull(schedule, "Schedule cannot be null");
@@ -156,12 +145,7 @@ public class PostgreSqlScheduleRepository implements ScheduleRepository {
         }
     }
 
-    /**
-     * Finds a working schedule by its identifier.
-     *
-     * @param id the schedule identifier
-     * @return an optional containing the schedule if found
-     */
+    
     @Override
     public Optional<Schedule> findById(UUID id) {
         Objects.requireNonNull(id, "Schedule ID cannot be null");
@@ -177,11 +161,7 @@ public class PostgreSqlScheduleRepository implements ScheduleRepository {
         }
     }
 
-    /**
-     * Retrieves all registered working schedules.
-     *
-     * @return all registered schedules
-     */
+    
     @Override
     public List<Schedule> findAll() {
         List<Schedule> schedules = new ArrayList<>();

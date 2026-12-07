@@ -7,15 +7,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Represents a split working schedule consisting of
- * multiple non-overlapping time intervals separated by breaks.
- *
- * @param id the unique identifier of the schedule
- * @param name the schedule name
- * @param timeSlots the working time intervals
- * @param workingDays the days of the week when work is scheduled
- */
+
 public record SplitSchedule(
         UUID id,
         String name,
@@ -25,14 +17,7 @@ public record SplitSchedule(
 
     private static final int MINUTES_PER_DAY = 24 * 60;
 
-    /**
-     * Validates the split schedule information.
-     *
-     * @throws NullPointerException if any required field is null
-     * @throws IllegalArgumentException if the name is blank,
-     * the schedule has no time intervals, intervals overlap,
-     * or no working days are specified
-     */
+    
     public SplitSchedule {
         Objects.requireNonNull(id, "Schedule ID cannot be null");
         Objects.requireNonNull(name, "Schedule name cannot be null");
@@ -63,13 +48,7 @@ public record SplitSchedule(
         validateTimeSlots(timeSlots);
     }
 
-    /**
-     * Ensures that no two time slots overlap, including intervals
-     * that cross midnight.
-     *
-     * @param timeSlots the time slots to validate
-     * @throws IllegalArgumentException if two intervals overlap
-     */
+    
     private static void validateTimeSlots(List<TimeSlot> timeSlots) {
         for (int i = 0; i < timeSlots.size(); i++) {
             TimeSlot first = timeSlots.get(i);
@@ -109,12 +88,7 @@ public record SplitSchedule(
         }
     }
 
-    /**
-     * Converts a time into minutes since midnight.
-     *
-     * @param time the time to convert
-     * @return the number of minutes since midnight
-     */
+    
     private static int toMinutes(java.time.LocalTime time) {
         return time.getHour() * 60 + time.getMinute();
     }

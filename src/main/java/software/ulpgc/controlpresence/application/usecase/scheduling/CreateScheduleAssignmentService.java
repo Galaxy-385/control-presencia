@@ -10,22 +10,14 @@ import software.ulpgc.controlpresence.ports.out.ScheduleRepository;
 import java.util.Objects;
 
 
-/**
- * Implements the use case for creating schedule assignments.
- */
+
 public class CreateScheduleAssignmentService implements CreateScheduleAssignmentUseCase {
 
     private final PersonRepository personRepository;
     private final ScheduleRepository scheduleRepository;
     private final ScheduleAssignmentRepository assignmentRepository;
 
-    /**
-     * Creates the service with its required repositories.
-     *
-     * @param personRepository the repository used to retrieve people
-     * @param scheduleRepository the repository used to retrieve schedules
-     * @param assignmentRepository the repository used to manage assignments
-     */
+    
     public CreateScheduleAssignmentService(
             PersonRepository personRepository,
             ScheduleRepository scheduleRepository,
@@ -36,12 +28,7 @@ public class CreateScheduleAssignmentService implements CreateScheduleAssignment
         this.assignmentRepository = Objects.requireNonNull(assignmentRepository);
     }
 
-    /**
-     * Creates and stores a schedule assignment.
-     *
-     * @param assignment the assignment to create
-     * @return the created assignment
-     */
+    
     @Override
     public ScheduleAssignment create(ScheduleAssignment assignment) {
         Objects.requireNonNull(assignment, "Assignment cannot be null");

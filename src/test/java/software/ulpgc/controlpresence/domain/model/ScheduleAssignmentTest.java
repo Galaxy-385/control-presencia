@@ -12,9 +12,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Unit tests for the ScheduleAssignment domain model.
- */
+
 class ScheduleAssignmentTest {
 
     private Person createPerson() {

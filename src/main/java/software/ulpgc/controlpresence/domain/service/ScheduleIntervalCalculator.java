@@ -17,20 +17,10 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Calculates the concrete working intervals for a schedule on a given date.
- */
+
 public class ScheduleIntervalCalculator {
 
-    /**
-     * Calculates the working intervals of a schedule for a given date.
-     *
-     * @param schedule the schedule to evaluate
-     * @param date the date on which the intervals start
-     * @return the working intervals, ordered by start date and time
-     * @throws NullPointerException if the schedule or date is null
-     * @throws IllegalArgumentException if the schedule type is unsupported
-     */
+    
     public List<WorkingInterval> calculate(
             Schedule schedule,
             LocalDate date
@@ -70,16 +60,7 @@ public class ScheduleIntervalCalculator {
                 .toList();
     }
 
-    /**
-     * Converts a time slot into a concrete working interval.
-     *
-     * If the end time is earlier than the start time, the interval
-     * is considered to end on the following day.
-     *
-     * @param timeSlot the time slot to convert
-     * @param date the date on which the interval starts
-     * @return the concrete working interval
-     */
+    
     private WorkingInterval createInterval(
             TimeSlot timeSlot,
             LocalDate date

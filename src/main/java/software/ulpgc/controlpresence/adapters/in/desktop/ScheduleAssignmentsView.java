@@ -35,9 +35,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Provides the JavaFX view for managing schedule assignments.
- */
+
 public class ScheduleAssignmentsView {
 
     private static final DateTimeFormatter DATE_FORMATTER =
@@ -62,15 +60,7 @@ public class ScheduleAssignmentsView {
         this.consultAssignmentService = consultAssignmentService;
     }
 
-    /**
-     * Creates the schedule assignments page.
-     *
-     * @param peopleService the service used to retrieve people
-     * @param consultScheduleService the service used to retrieve schedules
-     * @param createAssignmentService the service used to create assignments
-     * @param consultAssignmentService the service used to retrieve assignments
-     * @return the configured page
-     */
+    
     public static VBox create(
             PeopleService peopleService,
             ConsultScheduleService consultScheduleService,

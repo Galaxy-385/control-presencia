@@ -27,9 +27,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Tests for the RegisterAttendanceService.
- */
+
 class RegisterAttendanceServiceTest {
 
     private FakePersonRepository personRepository;

@@ -12,9 +12,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/**
- * Tests the PostgreSQL implementation of the person repository.
- */
+
 class PostgreSqlPersonRepositoryTest {
 
     private final DatabaseConnection databaseConnection =

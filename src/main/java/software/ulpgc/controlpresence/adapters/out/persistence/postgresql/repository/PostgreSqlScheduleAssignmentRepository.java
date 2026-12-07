@@ -18,9 +18,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * PostgreSQL implementation of the schedule assignment repository.
- */
+
 public class PostgreSqlScheduleAssignmentRepository
         implements ScheduleAssignmentRepository {
 

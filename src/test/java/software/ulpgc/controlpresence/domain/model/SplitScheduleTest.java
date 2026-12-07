@@ -11,9 +11,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Unit tests for the SplitSchedule domain model.
- */
+
 class SplitScheduleTest {
 
     private final List<TimeSlot> timeSlots = List.of(

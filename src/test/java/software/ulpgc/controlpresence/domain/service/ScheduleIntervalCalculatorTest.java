@@ -22,9 +22,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Unit tests for ScheduleIntervalCalculator.
- */
+
 class ScheduleIntervalCalculatorTest {
 
     private ScheduleIntervalCalculator calculator;

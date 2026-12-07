@@ -7,9 +7,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * Represents the attendance summary of a person over a date range.
- */
+
 public record AttendancePeriodSummary(
         UUID personId,
         LocalDate startDate,
@@ -17,14 +15,7 @@ public record AttendancePeriodSummary(
         List<DailyAttendanceSummary> dailySummaries
 ) {
 
-    /**
-     * Validates and initializes the attendance period summary.
-     *
-     * @param personId the identifier of the person
-     * @param startDate the first date of the period
-     * @param endDate the last date of the period
-     * @param dailySummaries the daily attendance summaries
-     */
+    
     public AttendancePeriodSummary {
         Objects.requireNonNull(personId, "Person ID cannot be null");
         Objects.requireNonNull(startDate, "Start date cannot be null");
@@ -67,66 +58,42 @@ public record AttendancePeriodSummary(
         }
     }
 
-    /**
-     * Calculates the total scheduled time for the period.
-     *
-     * @return the total scheduled duration
-     */
+    
     public Duration scheduledTime() {
         return dailySummaries.stream()
                 .map(DailyAttendanceSummary::scheduledTime)
                 .reduce(Duration.ZERO, Duration::plus);
     }
 
-    /**
-     * Calculates the total worked time for the period.
-     *
-     * @return the total worked duration
-     */
+    
     public Duration workedTime() {
         return dailySummaries.stream()
                 .map(DailyAttendanceSummary::workedTime)
                 .reduce(Duration.ZERO, Duration::plus);
     }
 
-    /**
-     * Calculates the total lateness for the period.
-     *
-     * @return the total lateness duration
-     */
+    
     public Duration lateness() {
         return dailySummaries.stream()
                 .map(DailyAttendanceSummary::lateness)
                 .reduce(Duration.ZERO, Duration::plus);
     }
 
-    /**
-     * Calculates the total early departure time for the period.
-     *
-     * @return the total early departure duration
-     */
+    
     public Duration earlyDeparture() {
         return dailySummaries.stream()
                 .map(DailyAttendanceSummary::earlyDeparture)
                 .reduce(Duration.ZERO, Duration::plus);
     }
 
-    /**
-     * Counts the days with an absence.
-     *
-     * @return the number of absent days
-     */
+    
     public long absenceDays() {
         return dailySummaries.stream()
                 .filter(DailyAttendanceSummary::absent)
                 .count();
     }
 
-    /**
-     * Counts the days with a pending clock-out.
-     *
-     * @return the number of days with a pending clock-out
-     */
+    
     public long pendingClockOutDays() {
         return dailySummaries.stream()
                 .filter(DailyAttendanceSummary::pendingClockOut)

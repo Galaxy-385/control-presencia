@@ -32,9 +32,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Displays real-time application statistics and recent attendance activity.
- */
+
 public class DashboardPage extends VBox {
 
     private static final DateTimeFormatter DATE_FORMATTER =
@@ -58,11 +56,7 @@ public class DashboardPage extends VBox {
     private final TableView<AttendanceRecord> activityTable =
             new TableView<>();
 
-    /**
-     * Creates the dashboard using the application database.
-     *
-     * @param databaseConnection the database connection provider
-     */
+    
     public DashboardPage(DatabaseConnection databaseConnection) {
         this.personRepository =
                 new PostgreSqlPersonRepository(databaseConnection);
@@ -80,9 +74,7 @@ public class DashboardPage extends VBox {
         refreshDashboard();
     }
 
-    /**
-     * Builds the dashboard interface.
-     */
+    
     private void createInterface() {
         setSpacing(20);
         setPadding(new Insets(30));
@@ -164,13 +156,7 @@ public class DashboardPage extends VBox {
         );
     }
 
-    /**
-     * Creates a dashboard metric card.
-     *
-     * @param title the metric title
-     * @param value the label displaying the metric value
-     * @return the configured metric card
-     */
+    
     private VBox createMetricCard(String title, Label value) {
         VBox card = new VBox(10);
         card.getStyleClass().add("card");
@@ -186,9 +172,7 @@ public class DashboardPage extends VBox {
         return card;
     }
 
-    /**
-     * Configures the recent attendance activity table.
-     */
+    
     private void configureActivityTable() {
         TableColumn<AttendanceRecord, String> employeeColumn =
                 new TableColumn<>("Employee Number");
@@ -244,9 +228,7 @@ public class DashboardPage extends VBox {
         );
     }
 
-    /**
-     * Reloads dashboard statistics and recent attendance activity.
-     */
+    
     private void refreshDashboard() {
         try {
             LocalDate today = LocalDate.now();

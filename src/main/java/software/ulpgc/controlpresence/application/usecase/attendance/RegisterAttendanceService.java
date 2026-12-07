@@ -20,12 +20,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * Implements the use case for registering attendance events.
- *
- * Coordinates employee lookup, schedule assignment validation,
- * attendance event validation and persistence.
- */
+
 public class RegisterAttendanceService implements RegisterAttendanceUseCase {
 
     private final PersonRepository personRepository;
@@ -35,15 +30,7 @@ public class RegisterAttendanceService implements RegisterAttendanceUseCase {
     private final ScheduleAssignmentService scheduleAssignmentService;
     private final ScheduleIntervalCalculator scheduleIntervalCalculator;
 
-    /**
-     * Creates the attendance registration service.
-     *
-     * @param personRepository repository used to find employees
-     * @param attendanceRecordRepository repository used to retrieve and save attendance records
-     * @param scheduleAssignmentRepository repository used to retrieve schedule assignments
-     * @param attendanceEventValidator validator for attendance event sequences
-     * @param scheduleAssignmentService service used to check active assignments
-     */
+    
     public RegisterAttendanceService(
             PersonRepository personRepository,
             AttendanceRecordRepository attendanceRecordRepository,
@@ -74,21 +61,7 @@ public class RegisterAttendanceService implements RegisterAttendanceUseCase {
         this.scheduleIntervalCalculator = new ScheduleIntervalCalculator();
     }
 
-    /**
-     * Registers an attendance event for an existing person.
-     *
-     * A clock-out on the day after a schedule assignment expires
-     * is allowed when it closes an overnight shift that started
-     * on the final active day of that assignment.
-     *
-     * @param personId the identifier of the person
-     * @param eventType the type of attendance event
-     * @param dateTime the date and time of the event
-     * @param origin the source of the attendance event
-     * @return the saved attendance record
-     * @throws IllegalArgumentException if the person does not exist,
-     * has no applicable schedule assignment, or the event is incoherent
-     */
+    
     @Override
     public AttendanceRecord register(
             UUID personId,
@@ -149,15 +122,7 @@ public class RegisterAttendanceService implements RegisterAttendanceUseCase {
         return attendanceRecordRepository.save(newRecord);
     }
 
-    /**
-     * Checks whether a clock-out closes an overnight interval
-     * that started on the previous calendar day.
-     *
-     * @param assignments the person's schedule assignments
-     * @param previousRecords the person's previous attendance records
-     * @param clockOutDateTime the proposed clock-out date and time
-     * @return true if an applicable overnight assignment exists
-     */
+    
     private boolean isValidOvernightClockOut(
             List<ScheduleAssignment> assignments,
             List<AttendanceRecord> previousRecords,
@@ -196,16 +161,7 @@ public class RegisterAttendanceService implements RegisterAttendanceUseCase {
                 );
     }
 
-    /**
-     * Checks whether the assigned schedule contains an overnight
-     * interval starting on the clock-in date and ending on the
-     * proposed clock-out date.
-     *
-     * @param assignment the schedule assignment
-     * @param clockInDateTime the previous clock-in date and time
-     * @param clockOutDate the proposed clock-out date
-     * @return true if the schedule contains the required interval
-     */
+    
     private boolean hasOvernightInterval(
             ScheduleAssignment assignment,
             LocalDateTime clockInDateTime,

@@ -17,9 +17,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * PostgreSQL implementation of the on-call duty repository.
- */
+
 public class PostgreSqlOnCallDutyRepository
         implements OnCallDutyRepository {
 

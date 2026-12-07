@@ -8,9 +8,7 @@ import java.sql.Connection;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Tests the PostgreSQL database connection.
- */
+
 class DatabaseConnectionTest {
 
     @Test

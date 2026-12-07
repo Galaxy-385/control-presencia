@@ -20,9 +20,7 @@ import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Tests the consultation of daily attendance summaries.
- */
+
 class ConsultDailyAttendanceSummaryServiceTest {
 
     private FakePersonRepository personRepository;

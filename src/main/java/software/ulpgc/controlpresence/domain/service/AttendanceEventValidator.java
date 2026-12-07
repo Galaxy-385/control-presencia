@@ -7,24 +7,10 @@ import software.ulpgc.controlpresence.domain.model.AttendanceRecord;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Validates the sequence of attendance events recorded for a person.
- */
+
 public class AttendanceEventValidator {
 
-    /**
-     * Validates whether an attendance event can be added after
-     * the previously recorded events.
-     *
-     * Events must alternate between clock-in and clock-out,
-     * starting with a clock-in event. Their timestamps must
-     * also be in chronological order.
-     *
-     * @param previousRecords the previously recorded attendance events
-     * @param newRecord the attendance event to validate
-     * @throws NullPointerException if any required argument is null
-     * @throws IllegalArgumentException if the new event is incoherent
-     */
+    
     public void validateNextEvent(
             List<AttendanceRecord> previousRecords,
             AttendanceRecord newRecord

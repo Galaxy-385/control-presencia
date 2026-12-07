@@ -17,9 +17,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * PostgreSQL implementation of the attendance record repository.
- */
+
 public class PostgreSqlAttendanceRecordRepository
         implements AttendanceRecordRepository {
 
@@ -51,11 +49,7 @@ public class PostgreSqlAttendanceRecordRepository
 
     private final DatabaseConnection databaseConnection;
 
-    /**
-     * Creates the repository using the database connection provider.
-     *
-     * @param databaseConnection the database connection provider
-     */
+    
     public PostgreSqlAttendanceRecordRepository(
             DatabaseConnection databaseConnection
     ) {
@@ -65,13 +59,7 @@ public class PostgreSqlAttendanceRecordRepository
         );
     }
 
-    /**
-     * Finds all attendance records belonging to a person,
-     * ordered chronologically.
-     *
-     * @param personId the person's identifier
-     * @return the person's attendance records
-     */
+    
     @Override
     public List<AttendanceRecord> findByPersonIdOrderByDateTime(
             UUID personId
@@ -96,14 +84,7 @@ public class PostgreSqlAttendanceRecordRepository
         }
     }
 
-    /**
-     * Finds attendance records belonging to a person within a time interval.
-     *
-     * @param personId the person's identifier
-     * @param startDateTime the beginning of the interval
-     * @param endDateTime the end of the interval
-     * @return the matching attendance records, ordered chronologically
-     */
+    
     @Override
     public List<AttendanceRecord>
     findByPersonIdAndDateTimeBetweenOrderByDateTime(
@@ -137,12 +118,7 @@ public class PostgreSqlAttendanceRecordRepository
         }
     }
 
-    /**
-     * Saves an attendance record.
-     *
-     * @param record the attendance record to save
-     * @return the saved attendance record
-     */
+    
     @Override
     public AttendanceRecord save(AttendanceRecord record) {
         Objects.requireNonNull(record, "Attendance record cannot be null");
@@ -169,13 +145,7 @@ public class PostgreSqlAttendanceRecordRepository
         }
     }
 
-    /**
-     * Maps database rows to attendance records.
-     *
-     * @param resultSet the query result
-     * @return the mapped attendance records
-     * @throws SQLException if a database access error occurs
-     */
+    
     private List<AttendanceRecord> mapAttendanceRecords(
             ResultSet resultSet
     ) throws SQLException {

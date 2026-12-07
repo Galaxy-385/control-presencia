@@ -11,20 +11,13 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * Implements the use case for consulting attendance incidents.
- */
+
 public class ConsultIncidentService implements ConsultIncidentUseCase {
 
     private final PersonRepository personRepository;
     private final IncidentRepository incidentRepository;
 
-    /**
-     * Creates the incident consultation service.
-     *
-     * @param personRepository repository used to find employees
-     * @param incidentRepository repository used to retrieve incidents
-     */
+    
     public ConsultIncidentService(
             PersonRepository personRepository,
             IncidentRepository incidentRepository
@@ -39,18 +32,7 @@ public class ConsultIncidentService implements ConsultIncidentUseCase {
         );
     }
 
-    /**
-     * Retrieves the incidents of an existing person within a date range.
-     *
-     * Both dates are inclusive.
-     *
-     * @param personId the identifier of the person
-     * @param startDate the first date of the period
-     * @param endDate the last date of the period
-     * @return the incidents ordered by date
-     * @throws IllegalArgumentException if the person does not exist
-     * or the date range is invalid
-     */
+    
     @Override
     public List<Incident> consult(
             UUID personId,

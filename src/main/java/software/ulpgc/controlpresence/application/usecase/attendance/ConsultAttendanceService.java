@@ -11,20 +11,13 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * Implements the use case for consulting attendance records.
- */
+
 public class ConsultAttendanceService implements ConsultAttendanceUseCase {
 
     private final PersonRepository personRepository;
     private final AttendanceRecordRepository attendanceRecordRepository;
 
-    /**
-     * Creates the attendance consultation service.
-     *
-     * @param personRepository repository used to find employees
-     * @param attendanceRecordRepository repository used to retrieve attendance records
-     */
+    
     public ConsultAttendanceService(
             PersonRepository personRepository,
             AttendanceRecordRepository attendanceRecordRepository
@@ -39,17 +32,7 @@ public class ConsultAttendanceService implements ConsultAttendanceUseCase {
         );
     }
 
-    /**
-     * Retrieves the attendance records of an existing person
-     * within an inclusive date range.
-     *
-     * @param personId the identifier of the person
-     * @param startDate the first date of the period
-     * @param endDate the last date of the period
-     * @return the attendance records ordered chronologically
-     * @throws IllegalArgumentException if the person does not exist
-     * or the date range is invalid
-     */
+    
     @Override
     public List<AttendanceRecord> consult(
             UUID personId,

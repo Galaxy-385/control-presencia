@@ -21,9 +21,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * Implements the use case for consulting a person's daily attendance summary.
- */
+
 public class ConsultDailyAttendanceSummaryService
         implements ConsultDailyAttendanceSummaryUseCase {
 
@@ -34,16 +32,7 @@ public class ConsultDailyAttendanceSummaryService
     private final ScheduleIntervalCalculator intervalCalculator;
     private final DailyAttendanceCalculator attendanceCalculator;
 
-    /**
-     * Creates the service with its required dependencies.
-     *
-     * @param personRepository repository used to retrieve people
-     * @param assignmentRepository repository used to retrieve schedule assignments
-     * @param attendanceRecordRepository repository used to retrieve attendance records
-     * @param assignmentService service used to check active assignments
-     * @param intervalCalculator calculator used to obtain scheduled intervals
-     * @param attendanceCalculator calculator used to calculate daily attendance
-     */
+    
     public ConsultDailyAttendanceSummaryService(
             PersonRepository personRepository,
             ScheduleAssignmentRepository assignmentRepository,
@@ -78,18 +67,7 @@ public class ConsultDailyAttendanceSummaryService
         );
     }
 
-    /**
-     * Calculates the daily attendance summary for an existing person.
-     *
-     * Attendance records are associated with the date of their clock-in.
-     * This also applies to clock-outs occurring after midnight.
-     *
-     * @param personId the identifier of the person
-     * @param date the date to evaluate
-     * @return the calculated daily attendance summary
-     * @throws IllegalArgumentException if the person does not exist
-     * or has no active schedule assignment
-     */
+    
     @Override
     public DailyAttendanceSummary consult(UUID personId, LocalDate date) {
         Objects.requireNonNull(personId, "Person ID cannot be null");
@@ -144,16 +122,7 @@ public class ConsultDailyAttendanceSummaryService
         );
     }
 
-    /**
-     * Selects attendance records associated with the date of their clock-in.
-     *
-     * A clock-out belongs to the date of its preceding clock-in, even
-     * when the clock-out takes place on the following calendar day.
-     *
-     * @param records all attendance records ordered chronologically
-     * @param date the date to consult
-     * @return the records associated with the requested date
-     */
+    
     private List<AttendanceRecord> selectRecordsForDate(
             List<AttendanceRecord> records,
             LocalDate date

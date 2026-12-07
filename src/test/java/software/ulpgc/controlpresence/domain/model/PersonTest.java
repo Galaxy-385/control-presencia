@@ -7,14 +7,10 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Unit tests for the Person domain model.
- */
+
 class PersonTest {
 
-    /**
-     * Verifies that a person can be created with valid information.
-     */
+    
     @Test
     void shouldCreatePersonWithValidData() {
         Person person = new Person(
@@ -28,9 +24,7 @@ class PersonTest {
         assertEquals("John Smith", person.fullName());
     }
 
-    /**
-     * Verifies that a null identifier is rejected.
-     */
+    
     @Test
     void shouldRejectNullId() {
         assertThrows(NullPointerException.class, () ->
@@ -38,9 +32,7 @@ class PersonTest {
         );
     }
 
-    /**
-     * Verifies that a null employee number is rejected.
-     */
+    
     @Test
     void shouldRejectNullEmployeeNumber() {
         assertThrows(NullPointerException.class, () ->
@@ -48,9 +40,7 @@ class PersonTest {
         );
     }
 
-    /**
-     * Verifies that a blank employee number is rejected.
-     */
+    
     @Test
     void shouldRejectBlankEmployeeNumber() {
         assertThrows(IllegalArgumentException.class, () ->
@@ -58,9 +48,7 @@ class PersonTest {
         );
     }
 
-    /**
-     * Verifies that a null full name is rejected.
-     */
+    
     @Test
     void shouldRejectNullFullName() {
         assertThrows(NullPointerException.class, () ->
@@ -68,9 +56,7 @@ class PersonTest {
         );
     }
 
-    /**
-     * Verifies that a blank full name is rejected.
-     */
+    
     @Test
     void shouldRejectBlankFullName() {
         assertThrows(IllegalArgumentException.class, () ->

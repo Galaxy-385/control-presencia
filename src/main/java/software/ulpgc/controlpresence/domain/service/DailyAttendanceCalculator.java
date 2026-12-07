@@ -15,28 +15,10 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * Calculates daily attendance information by comparing
- * scheduled working intervals with actual attendance records.
- */
+
 public class DailyAttendanceCalculator {
 
-    /**
-     * Calculates the attendance summary for a person on a given date.
-     *
-     * Attendance records must belong to the specified person and form
-     * a valid chronological sequence starting with a clock-in.
-     * An unmatched clock-in is considered pending and is not counted
-     * as completed working time.
-     *
-     * @param personId the identifier of the person being evaluated
-     * @param date the date being evaluated
-     * @param expectedIntervals the scheduled working intervals
-     * @param attendanceRecords the person's attendance records
-     * @return the calculated daily attendance summary
-     * @throws NullPointerException if any required argument is null
-     * @throws IllegalArgumentException if attendance records are incoherent
-     */
+    
     public DailyAttendanceSummary calculate(
             UUID personId,
             LocalDate date,
@@ -159,12 +141,7 @@ public class DailyAttendanceCalculator {
         );
     }
 
-    /**
-     * Validates the chronological sequence of attendance records.
-     *
-     * @param records the attendance records to validate
-     * @throws IllegalArgumentException if the records are incoherent
-     */
+    
     private void validateRecords(List<AttendanceRecord> records) {
         if (records.isEmpty()) {
             return;
@@ -203,12 +180,7 @@ public class DailyAttendanceCalculator {
         }
     }
 
-    /**
-     * Creates pairs of completed clock-in and clock-out events.
-     *
-     * @param records the validated attendance records
-     * @return the completed attendance intervals
-     */
+    
     private List<CompletedInterval> getCompletedIntervals(
             List<AttendanceRecord> records
     ) {
@@ -227,12 +199,7 @@ public class DailyAttendanceCalculator {
         return intervals;
     }
 
-    /**
-     * Retrieves the last unmatched clock-in event, if one exists.
-     *
-     * @param records the validated attendance records
-     * @return the pending clock-in event, or null
-     */
+    
     private AttendanceRecord getPendingRecord(
             List<AttendanceRecord> records
     ) {
@@ -244,15 +211,7 @@ public class DailyAttendanceCalculator {
         return null;
     }
 
-    /**
-     * Checks whether two time intervals overlap.
-     *
-     * @param firstStart the first interval start
-     * @param firstEnd the first interval end
-     * @param secondStart the second interval start
-     * @param secondEnd the second interval end
-     * @return true if the intervals overlap
-     */
+    
     private boolean overlaps(
             LocalDateTime firstStart,
             LocalDateTime firstEnd,
@@ -263,15 +222,7 @@ public class DailyAttendanceCalculator {
                 && firstEnd.isAfter(secondStart);
     }
 
-    /**
-     * Calculates the duration shared by two overlapping intervals.
-     *
-     * @param actualStart the actual interval start
-     * @param actualEnd the actual interval end
-     * @param expectedStart the expected interval start
-     * @param expectedEnd the expected interval end
-     * @return the overlapping duration
-     */
+    
     private Duration calculateOverlap(
             LocalDateTime actualStart,
             LocalDateTime actualEnd,
@@ -289,12 +240,7 @@ public class DailyAttendanceCalculator {
         return Duration.between(start, end);
     }
 
-    /**
-     * Represents a completed attendance interval.
-     *
-     * @param start the clock-in date and time
-     * @param end the clock-out date and time
-     */
+    
     private record CompletedInterval(
             LocalDateTime start,
             LocalDateTime end

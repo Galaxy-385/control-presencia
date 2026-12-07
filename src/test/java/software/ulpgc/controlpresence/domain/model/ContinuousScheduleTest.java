@@ -9,9 +9,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Unit tests for the ContinuousSchedule domain model.
- */
+
 class ContinuousScheduleTest {
 
     private final TimeSlot timeSlot = new TimeSlot(

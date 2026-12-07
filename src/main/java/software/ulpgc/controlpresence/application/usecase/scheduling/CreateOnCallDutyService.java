@@ -8,20 +8,13 @@ import software.ulpgc.controlpresence.ports.out.PersonRepository;
 
 import java.util.Objects;
 
-/**
- * Implements the use case for creating on-call duties.
- */
+
 public class CreateOnCallDutyService implements CreateOnCallDutyUseCase {
 
     private final PersonRepository personRepository;
     private final OnCallDutyRepository onCallDutyRepository;
 
-    /**
-     * Creates the service with its required repositories.
-     *
-     * @param personRepository the repository used to retrieve people
-     * @param onCallDutyRepository the repository used to manage on-call duties
-     */
+    
     public CreateOnCallDutyService(
             PersonRepository personRepository,
             OnCallDutyRepository onCallDutyRepository
@@ -36,12 +29,7 @@ public class CreateOnCallDutyService implements CreateOnCallDutyUseCase {
         );
     }
 
-    /**
-     * Creates and stores an on-call duty.
-     *
-     * @param duty the on-call duty to create
-     * @return the created on-call duty
-     */
+    
     @Override
     public OnCallDuty create(OnCallDuty duty) {
         Objects.requireNonNull(duty, "On-call duty cannot be null");

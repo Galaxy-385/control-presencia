@@ -17,9 +17,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Tests the consultation of incidents.
- */
+
 class ConsultIncidentServiceTest {
 
     private FakePersonRepository personRepository;

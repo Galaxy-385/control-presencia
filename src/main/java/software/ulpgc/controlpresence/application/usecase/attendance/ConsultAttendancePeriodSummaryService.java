@@ -16,9 +16,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * Implements the use case for consulting attendance summaries over a period.
- */
+
 public class ConsultAttendancePeriodSummaryService
         implements ConsultAttendancePeriodSummaryUseCase {
 
@@ -27,14 +25,7 @@ public class ConsultAttendancePeriodSummaryService
     private final ScheduleAssignmentService assignmentService;
     private final ConsultDailyAttendanceSummaryUseCase dailySummaryUseCase;
 
-    /**
-     * Creates the service with its required dependencies.
-     *
-     * @param personRepository repository used to retrieve people
-     * @param assignmentRepository repository used to retrieve assignments
-     * @param assignmentService service used to check active assignments
-     * @param dailySummaryUseCase use case used to calculate daily summaries
-     */
+    
     public ConsultAttendancePeriodSummaryService(
             PersonRepository personRepository,
             ScheduleAssignmentRepository assignmentRepository,
@@ -59,18 +50,7 @@ public class ConsultAttendancePeriodSummaryService
         );
     }
 
-    /**
-     * Calculates the attendance summary for a person over a date range.
-     *
-     * Only dates with an active schedule assignment are included.
-     *
-     * @param personId the identifier of the person
-     * @param startDate the first date of the period
-     * @param endDate the last date of the period
-     * @return the attendance summary for the requested period
-     * @throws IllegalArgumentException if the person does not exist
-     * or the date range is invalid
-     */
+    
     @Override
     public AttendancePeriodSummary consult(
             UUID personId,

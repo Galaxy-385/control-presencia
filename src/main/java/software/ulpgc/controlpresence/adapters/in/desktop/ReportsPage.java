@@ -35,9 +35,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-/**
- * JavaFX page for consulting attendance reports over a date range.
- */
+
 public class ReportsPage extends VBox {
 
     private static final DateTimeFormatter DATE_FORMATTER =
@@ -63,11 +61,7 @@ public class ReportsPage extends VBox {
     private final Label absenceDaysValue = new Label("-");
     private final Label pendingDaysValue = new Label("-");
 
-    /**
-     * Creates the reports page and initializes its dependencies.
-     *
-     * @param databaseConnection the database connection provider
-     */
+    
     public ReportsPage(DatabaseConnection databaseConnection) {
         PostgreSqlPersonRepository personRepository =
                 new PostgreSqlPersonRepository(databaseConnection);
@@ -102,11 +96,7 @@ public class ReportsPage extends VBox {
         initialize(personRepository.findAll());
     }
 
-    /**
-     * Builds the reports interface.
-     *
-     * @param people the registered people
-     */
+    
     private void initialize(List<Person> people) {
         setSpacing(20);
         setPadding(new Insets(30));
@@ -136,11 +126,7 @@ public class ReportsPage extends VBox {
         );
     }
 
-    /**
-     * Configures the employee selector.
-     *
-     * @param people the registered people
-     */
+    
     private void configurePersonSelector(List<Person> people) {
         personComboBox.setPromptText("Select a person");
         personComboBox.setMaxWidth(Double.MAX_VALUE);
@@ -165,11 +151,7 @@ public class ReportsPage extends VBox {
         });
     }
 
-    /**
-     * Creates the report filters panel.
-     *
-     * @return the configured filters panel
-     */
+    
     private VBox createFiltersPanel() {
         Label sectionTitle = new Label("Report Filters");
         sectionTitle.getStyleClass().add("attendance-summary-title");
@@ -214,11 +196,7 @@ public class ReportsPage extends VBox {
         return panel;
     }
 
-    /**
-     * Creates the period summary panel.
-     *
-     * @return the configured summary panel
-     */
+    
     private VBox createSummaryPanel() {
         Label sectionTitle = new Label("Period Summary");
         sectionTitle.getStyleClass().add("attendance-summary-title");
@@ -249,13 +227,7 @@ public class ReportsPage extends VBox {
         return panel;
     }
 
-    /**
-     * Creates an individual report metric card.
-     *
-     * @param title the metric title
-     * @param value the label displaying the metric value
-     * @return the configured metric card
-     */
+    
     private VBox createMetricCard(String title, Label value) {
         Label cardTitle = new Label(title);
         cardTitle.getStyleClass().add("attendance-metric-title");
@@ -270,9 +242,7 @@ public class ReportsPage extends VBox {
         return card;
     }
 
-    /**
-     * Configures the daily report table.
-     */
+    
     private void configureReportTable() {
         TableColumn<DailyAttendanceSummary, String> dateColumn =
                 new TableColumn<>("Date");
@@ -356,9 +326,7 @@ public class ReportsPage extends VBox {
         );
     }
 
-    /**
-     * Generates an attendance report for the selected employee and period.
-     */
+    
     private void generateReport() {
         Person person = personComboBox.getValue();
         LocalDate startDate = startDatePicker.getValue();
@@ -395,11 +363,7 @@ public class ReportsPage extends VBox {
         }
     }
 
-    /**
-     * Displays the calculated period summary and its daily details.
-     *
-     * @param summary the calculated attendance period summary
-     */
+    
     private void displaySummary(AttendancePeriodSummary summary) {
         scheduledTimeValue.setText(
                 formatDuration(summary.scheduledTime())
@@ -428,9 +392,7 @@ public class ReportsPage extends VBox {
         reportTable.getItems().setAll(summary.dailySummaries());
     }
 
-    /**
-     * Clears the displayed report information.
-     */
+    
     private void clearSummary() {
         scheduledTimeValue.setText("-");
         workedTimeValue.setText("-");
@@ -442,12 +404,7 @@ public class ReportsPage extends VBox {
         reportTable.getItems().clear();
     }
 
-    /**
-     * Formats a duration as hours and minutes.
-     *
-     * @param duration the duration to format
-     * @return the formatted duration
-     */
+    
     private String formatDuration(Duration duration) {
         long hours = duration.toHours();
         long minutes = duration.toMinutesPart();
@@ -455,11 +412,7 @@ public class ReportsPage extends VBox {
         return String.format("%02d:%02d", hours, minutes);
     }
 
-    /**
-     * Displays an error message.
-     *
-     * @param message the message to display
-     */
+    
     private void showError(String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Reports Error");

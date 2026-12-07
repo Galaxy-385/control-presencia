@@ -64,11 +64,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-/**
- * Main JavaFX application for ControlPresence.
- *
- * Provides the main window and navigation between application sections.
- */
+
 public class ControlPresenceApplication extends Application {
 
     private static final DateTimeFormatter TIME_FORMATTER =
@@ -154,11 +150,7 @@ public class ControlPresenceApplication extends Application {
         stage.show();
     }
 
-    /**
-     * Creates the sidebar containing the application navigation.
-     *
-     * @return the configured sidebar
-     */
+    
     private VBox createSidebar() {
         VBox sidebar = new VBox(10);
         sidebar.getStyleClass().add("sidebar");
@@ -204,13 +196,7 @@ public class ControlPresenceApplication extends Application {
         return sidebar;
     }
 
-    /**
-     * Creates a navigation button and connects it to its corresponding page.
-     *
-     * @param text the button text
-     * @param page the destination page
-     * @return the configured navigation button
-     */
+    
     private Button createMenuButton(String text, String page) {
         Button button = new Button(text);
         button.getStyleClass().add("nav-button");
@@ -228,11 +214,7 @@ public class ControlPresenceApplication extends Application {
         return button;
     }
 
-    /**
-     * Updates the visual state of the selected navigation button.
-     *
-     * @param button the selected button
-     */
+    
     private void setActiveButton(Button button) {
         if (activeButton != null) {
             activeButton.getStyleClass().remove("active");
@@ -245,11 +227,7 @@ public class ControlPresenceApplication extends Application {
         }
     }
 
-    /**
-     * Displays the selected application section.
-     *
-     * @param page the section to display
-     */
+    
     private void showPage(String page) {
         switch (page) {
             case "Dashboard" -> root.setCenter(createDashboard());
@@ -268,11 +246,7 @@ public class ControlPresenceApplication extends Application {
         }
     }
 
-    /**
-     * Creates the people management page.
-     *
-     * @return the people page content
-     */
+    
     private VBox createPeoplePage() {
         VBox content = new VBox(20);
         content.setPadding(new Insets(30));
@@ -412,12 +386,7 @@ public class ControlPresenceApplication extends Application {
         return content;
     }
 
-    /**
-     * Opens a dialog to create or edit a person.
-     *
-     * @param person the person to edit, or null when creating a new person
-     * @return the resulting person
-     */
+    
     private Optional<Person> showPersonDialog(Person person) {
         Dialog<Person> dialog = new Dialog<>();
 
@@ -492,11 +461,7 @@ public class ControlPresenceApplication extends Application {
         return dialog.showAndWait();
     }
 
-    /**
-     * Reloads the people table from the database.
-     *
-     * @param table the table to refresh
-     */
+    
     private void refreshPeople(TableView<Person> table) {
         try {
             table.getItems().setAll(peopleService.findAll());
@@ -505,11 +470,7 @@ public class ControlPresenceApplication extends Application {
         }
     }
 
-    /**
-     * Creates the schedules section with its management tabs.
-     *
-     * @return the schedules section content
-     */
+    
     private VBox createSchedulesTabsPage() {
         VBox content = new VBox(15);
         content.setPadding(new Insets(20));
@@ -545,11 +506,7 @@ public class ControlPresenceApplication extends Application {
         return content;
     }
 
-    /**
-     * Creates the working schedules management page.
-     *
-     * @return the schedules page content
-     */
+    
     private VBox createSchedulesPage() {
         VBox content = new VBox(20);
         content.setPadding(new Insets(20));
@@ -648,11 +605,7 @@ public class ControlPresenceApplication extends Application {
         return content;
     }
 
-    /**
-     * Opens a dialog to create a continuous or split schedule.
-     *
-     * @return the resulting schedule
-     */
+    
     private Optional<Schedule> showScheduleDialog() {
         Dialog<Schedule> dialog = new Dialog<>();
 
@@ -850,11 +803,7 @@ public class ControlPresenceApplication extends Application {
         return dialog.showAndWait();
     }
 
-    /**
-     * Creates the schedule assignments management page.
-     *
-     * @return the assignments page content
-     */
+    
     private VBox createScheduleAssignmentsPage() {
         VBox content = new VBox(20);
         content.setPadding(new Insets(20));
@@ -967,11 +916,7 @@ public class ControlPresenceApplication extends Application {
         return content;
     }
 
-    /**
-     * Opens a dialog to assign a schedule to a person.
-     *
-     * @return the resulting schedule assignment
-     */
+    
     private Optional<ScheduleAssignment> showScheduleAssignmentDialog() {
         Dialog<ScheduleAssignment> dialog = new Dialog<>();
 
@@ -1119,11 +1064,7 @@ public class ControlPresenceApplication extends Application {
         return dialog.showAndWait();
     }
 
-    /**
-     * Creates the on-call duties management page.
-     *
-     * @return the on-call duties page content
-     */
+    
     private VBox createOnCallDutiesPage() {
         VBox content = new VBox(20);
         content.setPadding(new Insets(20));
@@ -1227,11 +1168,7 @@ public class ControlPresenceApplication extends Application {
         return content;
     }
 
-    /**
-     * Opens a dialog to assign an on-call duty to a person.
-     *
-     * @return the resulting on-call duty
-     */
+    
     private Optional<OnCallDuty> showOnCallDutyDialog() {
         Dialog<OnCallDuty> dialog = new Dialog<>();
 
@@ -1356,11 +1293,7 @@ public class ControlPresenceApplication extends Application {
         return dialog.showAndWait();
     }
 
-    /**
-     * Reloads the schedules table from the database.
-     *
-     * @param table the table to refresh
-     */
+    
     private void refreshSchedules(TableView<Schedule> table) {
         try {
             table.getItems().setAll(consultScheduleService.findAll());
@@ -1369,11 +1302,7 @@ public class ControlPresenceApplication extends Application {
         }
     }
 
-    /**
-     * Reloads the schedule assignments for all registered people.
-     *
-     * @param table the table to refresh
-     */
+    
     private void refreshScheduleAssignments(
             TableView<ScheduleAssignment> table
     ) {
@@ -1400,11 +1329,7 @@ public class ControlPresenceApplication extends Application {
         }
     }
 
-    /**
-     * Reloads all on-call duties for registered people.
-     *
-     * @param table the table to refresh
-     */
+    
     private void refreshOnCallDuties(TableView<OnCallDuty> table) {
         try {
             List<OnCallDuty> duties = new ArrayList<>();
@@ -1427,12 +1352,7 @@ public class ControlPresenceApplication extends Application {
         }
     }
 
-    /**
-     * Parses a time entered using the HH:mm format.
-     *
-     * @param value the time text
-     * @return the parsed local time
-     */
+    
     private LocalTime parseTime(String value) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(
@@ -1443,12 +1363,7 @@ public class ControlPresenceApplication extends Application {
         return LocalTime.parse(value.trim(), TIME_FORMATTER);
     }
 
-    /**
-     * Returns the display name of a schedule type.
-     *
-     * @param schedule the schedule
-     * @return the schedule type
-     */
+    
     private String getScheduleType(Schedule schedule) {
         if (schedule instanceof ContinuousSchedule) {
             return "Continuous";
@@ -1461,12 +1376,7 @@ public class ControlPresenceApplication extends Application {
         return "Other";
     }
 
-    /**
-     * Returns the working days of a schedule in display format.
-     *
-     * @param schedule the schedule
-     * @return the working days
-     */
+    
     private String getScheduleWorkingDays(Schedule schedule) {
         Set<DayOfWeek> workingDays;
 
@@ -1487,12 +1397,7 @@ public class ControlPresenceApplication extends Application {
                 .collect(Collectors.joining(", "));
     }
 
-    /**
-     * Returns the working intervals of a schedule in display format.
-     *
-     * @param schedule the schedule
-     * @return the working intervals
-     */
+    
     private String getScheduleHours(Schedule schedule) {
         if (schedule instanceof ContinuousSchedule continuousSchedule) {
             return formatTimeSlot(continuousSchedule.timeSlot());
@@ -1508,23 +1413,14 @@ public class ControlPresenceApplication extends Application {
         return "Not available";
     }
 
-    /**
-     * Formats a time interval.
-     *
-     * @param timeSlot the interval to format
-     * @return the formatted interval
-     */
+    
     private String formatTimeSlot(TimeSlot timeSlot) {
         return timeSlot.startTime().format(TIME_FORMATTER)
                 + " - "
                 + timeSlot.endTime().format(TIME_FORMATTER);
     }
 
-    /**
-     * Displays an information message.
-     *
-     * @param message the message to display
-     */
+    
     private void showInformation(String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("ControlPresence");
@@ -1533,11 +1429,7 @@ public class ControlPresenceApplication extends Application {
         alert.showAndWait();
     }
 
-    /**
-     * Displays an error message.
-     *
-     * @param message the message to display
-     */
+    
     private void showError(String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Error");
@@ -1550,11 +1442,7 @@ public class ControlPresenceApplication extends Application {
         alert.showAndWait();
     }
 
-    /**
-     * Creates the main dashboard.
-     *
-     * @return the dashboard content
-     */
+    
     private VBox createDashboard() {
         return new DashboardPage(new DatabaseConnection());
     }

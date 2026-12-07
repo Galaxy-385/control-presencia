@@ -17,9 +17,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * PostgreSQL implementation of the incident repository.
- */
+
 public class PostgreSqlIncidentRepository implements IncidentRepository {
 
     private static final String SAVE_QUERY = """

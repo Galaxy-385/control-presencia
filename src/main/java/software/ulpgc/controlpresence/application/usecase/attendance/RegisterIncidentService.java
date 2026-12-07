@@ -12,20 +12,13 @@ import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
 
-/**
- * Implements the use case for registering attendance incidents.
- */
+
 public class RegisterIncidentService implements RegisterIncidentUseCase {
 
     private final PersonRepository personRepository;
     private final IncidentRepository incidentRepository;
 
-    /**
-     * Creates the incident registration service.
-     *
-     * @param personRepository repository used to find employees
-     * @param incidentRepository repository used to save incidents
-     */
+    
     public RegisterIncidentService(
             PersonRepository personRepository,
             IncidentRepository incidentRepository
@@ -40,16 +33,7 @@ public class RegisterIncidentService implements RegisterIncidentUseCase {
         );
     }
 
-    /**
-     * Registers an incident for an existing person.
-     *
-     * @param personId the identifier of the person
-     * @param date the date of the incident
-     * @param type the type of incident
-     * @param description the incident description
-     * @return the saved incident
-     * @throws IllegalArgumentException if the person does not exist
-     */
+    
     @Override
     public Incident register(
             UUID personId,
