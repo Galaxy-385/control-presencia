@@ -45,10 +45,12 @@ Before running the application, make sure you have installed:
 2. Execute the SQL script located at:
    src/main/resources/db/schema.sql
 3. Configure the following environment variables:
-Variable	Description
-DATABASE_URL	PostgreSQL connection URL
-DATABASE_USER	Database username
-DATABASE_PASSWORD	Database password
+   
+  Variable	         Description
+- DATABASE_URL	     PostgreSQL connection URL
+- DATABASE_USER	     Database username
+- DATABASE_PASSWORD	 Database password
+
 Example connection URL:
 ```
 jdbc:postgresql://localhost:5432/controlpresence
