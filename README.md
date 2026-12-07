@@ -1,3 +1,6 @@
+##
+ControlPresence
+
 ControlPresence is a desktop application developed in Java for managing employee attendance and working schedules. It provides tools to register attendance events, manage employees, organize schedules, record incidents and consult attendance reports.
 - Dashboard: Displays attendance statistics and recent activity.
 - People Management: Create, consult, update and delete employee records.
