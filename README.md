@@ -57,10 +57,5 @@ mvn clean test
 The project uses JUnit 5 for testing domain models, business rules, application use cases and persistence components.
 
 Tests that interact with PostgreSQL require a correctly configured database and the environment variables described above.
-<!-- Add a dashboard screenshot here. -->
-<!-- Add a people management screenshot here. -->
-<!-- Add a working schedules screenshot here. -->
-<!-- Add an attendance screenshot here. -->
-<!-- Add a reports screenshot here. -->
-<!-- Add a link to the project demonstration video here. -->
+
 Developed as an academic project for the Computer Engineering degree at the University of Las Palmas de Gran Canaria (ULPGC).
