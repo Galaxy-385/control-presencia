@@ -33,9 +33,9 @@ DATABASE_URL	PostgreSQL connection URL
 DATABASE_USER	Database username
 DATABASE_PASSWORD	Database password
 Example connection URL:
-
+```
 jdbc:postgresql://localhost:5432/controlpresence
-
+```
 Make sure the PostgreSQL server is running before starting the application.
 Clone the repository:
 ```
@@ -57,5 +57,4 @@ mvn clean test
 The project uses JUnit 5 for testing domain models, business rules, application use cases and persistence components.
 
 Tests that interact with PostgreSQL require a correctly configured database and the environment variables described above.
-
 Developed as an academic project for the Computer Engineering degree at the University of Las Palmas de Gran Canaria (ULPGC).
