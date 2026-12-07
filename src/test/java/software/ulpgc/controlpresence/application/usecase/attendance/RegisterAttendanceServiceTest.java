@@ -127,6 +127,91 @@ class RegisterAttendanceServiceTest {
     }
 
     @Test
+    void shouldRegisterOvernightClockOutWhenAssignmentEndsOnClockInDate() {
+        LocalDate assignmentEndDate = dateTime.toLocalDate();
+
+        scheduleAssignmentRepository.assignments.clear();
+        scheduleAssignmentRepository.add(
+                new ScheduleAssignment(
+                        UUID.randomUUID(),
+                        person,
+                        new ContinuousSchedule(
+                                UUID.randomUUID(),
+                                "Night schedule",
+                                new TimeSlot(
+                                        LocalTime.of(22, 0),
+                                        LocalTime.of(6, 0)
+                                ),
+                                Set.of(DayOfWeek.TUESDAY)
+                        ),
+                        assignmentEndDate.minusDays(10),
+                        Optional.of(assignmentEndDate)
+                )
+        );
+
+        LocalDateTime clockIn = assignmentEndDate.atTime(22, 0);
+        LocalDateTime clockOut = assignmentEndDate.plusDays(1).atTime(6, 0);
+
+        attendanceRecordRepository.add(
+                createRecord(AttendanceEventType.CLOCK_IN, clockIn)
+        );
+
+        AttendanceRecord result = service.register(
+                person.id(),
+                AttendanceEventType.CLOCK_OUT,
+                clockOut,
+                "WEB"
+        );
+
+        assertEquals(AttendanceEventType.CLOCK_OUT, result.eventType());
+        assertEquals(clockOut, result.dateTime());
+        assertEquals(2, attendanceRecordRepository.records.size());
+    }
+
+    @Test
+    void shouldNotAllowOvernightClockOutForDaytimeSchedule() {
+        LocalDate assignmentEndDate = dateTime.toLocalDate();
+
+        scheduleAssignmentRepository.assignments.clear();
+        scheduleAssignmentRepository.add(
+                new ScheduleAssignment(
+                        UUID.randomUUID(),
+                        person,
+                        new ContinuousSchedule(
+                                UUID.randomUUID(),
+                                "Day schedule",
+                                new TimeSlot(
+                                        LocalTime.of(9, 0),
+                                        LocalTime.of(17, 0)
+                                ),
+                                Set.of(DayOfWeek.TUESDAY)
+                        ),
+                        assignmentEndDate.minusDays(10),
+                        Optional.of(assignmentEndDate)
+                )
+        );
+
+        LocalDateTime clockIn = assignmentEndDate.atTime(9, 0);
+        LocalDateTime clockOut = assignmentEndDate.plusDays(1).atTime(6, 0);
+
+        attendanceRecordRepository.add(
+                createRecord(AttendanceEventType.CLOCK_IN, clockIn)
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> service.register(
+                        person.id(),
+                        AttendanceEventType.CLOCK_OUT,
+                        clockOut,
+                        "WEB"
+                )
+        );
+
+        assertEquals(1, attendanceRecordRepository.records.size());
+    }
+
+    @Test
     void shouldGenerateUniqueIdentifierForNewRecord() {
         AttendanceRecord result = service.register(
                 person.id(),
